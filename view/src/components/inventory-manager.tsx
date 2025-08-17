@@ -18,7 +18,7 @@ export function InventoryManager() {
   const [optionalInfo, setOptionalInfo] = useState("");
   const [deepTaggingResult, setDeepTaggingResult] = useState<any>(null);
   const [generatedPost, setGeneratedPost] = useState<any>(null);
-  const [currentStep, setCurrentStep] = useState<"upload" | "analysis" | "post" | "database" | "complete">("upload");
+  const [currentStep, setCurrentStep] = useState<"upload" | "analysis" | "post" | "complete">("upload");
   const [isSaving, setIsSaving] = useState(false);
 
   const deepTagging = useDeepTagging();
@@ -53,8 +53,8 @@ export function InventoryManager() {
         optionalInfo,
       });
       setGeneratedPost(result.post);
-      setCurrentStep("database");
-      toast.success("Post gerado com sucesso! Agora salvando no banco...");
+      setCurrentStep("post");
+      toast.success("Post gerado com sucesso!");
     } catch (error) {
       toast.error("Erro ao gerar post. Tente novamente.");
     }
@@ -148,14 +148,13 @@ export function InventoryManager() {
             { key: "upload", label: "Upload", icon: Upload },
             { key: "analysis", label: "Análise", icon: Database },
             { key: "post", label: "Post", icon: Smartphone },
-            { key: "database", label: "Banco de Dados", icon: Database },
             { key: "complete", label: "Concluído", icon: CheckCircle },
           ].map((step, index) => {
             const Icon = step.icon;
             const isActive = currentStep === step.key;
-            const isCompleted = ["analysis", "post", "database", "complete"].includes(currentStep) &&
-              ["upload", "analysis", "post", "database", "complete"].indexOf(step.key) <=
-              ["upload", "analysis", "post", "database", "complete"].indexOf(currentStep);
+            const isCompleted = ["analysis", "post", "complete"].includes(currentStep) &&
+              ["upload", "analysis", "post", "complete"].indexOf(step.key) <=
+              ["upload", "analysis", "post", "complete"].indexOf(currentStep);
 
             return (
               <div key={step.key} className="flex items-center">
@@ -168,7 +167,7 @@ export function InventoryManager() {
                   }`}>
                   {step.label}
                 </span>
-                {index < 4 && (
+                {index < 3 && (
                   <div className={`w-8 h-0.5 ml-2 ${isCompleted ? "bg-blue-600" : "bg-gray-300"
                     }`} />
                 )}
@@ -221,7 +220,7 @@ export function InventoryManager() {
                 </h3>
               </div>
               <p className="text-blue-700 text-sm">
-                Os dados da peça serão salvos automaticamente após a análise.
+                Os dados da peça serão salvos automaticamente após a análise e geração do post.
               </p>
             </div>
 
@@ -366,44 +365,17 @@ export function InventoryManager() {
               Voltar
             </Button>
             <Button
-              onClick={() => setCurrentStep("database")}
+              onClick={handleCompleteWorkflow}
               className="flex-1 bg-green-600 hover:bg-green-700 text-white"
             >
-              <Database className="w-5 h-5 mr-2" />
-              Salvar no Banco de Dados
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Step 4: Banco de Dados */}
-      {currentStep === "database" && (
-        <div className="bg-white rounded-xl p-8 shadow-lg border border-gray-200 text-center">
-          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Database className="w-8 h-8 text-blue-600" />
-          </div>
-
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">
-            Salvando no Banco de Dados
-          </h2>
-
-          <p className="text-gray-600 mb-6 max-w-md mx-auto">
-            Salvando a peça analisada e o post gerado no banco SQLite...
-          </p>
-
-          <div className="space-y-4">
-            <Button
-              onClick={handleCompleteWorkflow}
-              className="bg-green-600 hover:bg-green-700 text-white"
-            >
               <CheckCircle className="w-5 h-5 mr-2" />
-              Finalizar e Salvar
+              Salvar e Completar
             </Button>
           </div>
         </div>
       )}
 
-      {/* Step 5: Workflow Concluído */}
+      {/* Step 4: Workflow Concluído */}
       {currentStep === "complete" && (
         <div className="bg-white rounded-xl p-8 shadow-lg border border-gray-200 text-center">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
