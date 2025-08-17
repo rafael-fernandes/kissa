@@ -33,7 +33,14 @@ export function Navbar() {
               className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
             >
               <Database className="w-4 h-4 mr-1" />
-              Inventário
+              Gestor
+            </Link>
+            <Link
+              to="/inventory"
+              className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
+            >
+              <Database className="w-4 h-4 mr-1" />
+              Ver Inventário
             </Link>
             <Link
               to="/instagram-generator"
@@ -83,7 +90,15 @@ export function Navbar() {
               onClick={() => setIsMobileMenuOpen(false)}
             >
               <Database className="w-4 h-4 mr-2" />
-              Inventário
+              Gestor
+            </Link>
+            <Link
+              to="/inventory"
+              className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium flex items-center"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              <Database className="w-4 h-4 mr-2" />
+              Ver Inventário
             </Link>
             <Link
               to="/instagram-generator"

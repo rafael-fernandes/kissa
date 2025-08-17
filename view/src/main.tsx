@@ -11,6 +11,7 @@ import HomePage from "./routes/home";
 import ProfilePage from "./routes/profile";
 import InstagramGeneratorPage from "./routes/instagram-generator";
 import InventoryManagerPage from "./routes/inventory-manager";
+import InventoryPage from "./routes/inventory";
 
 // Create a root route
 const rootRoute = createRootRoute({
@@ -47,12 +48,19 @@ const inventoryManagerRoute = createRoute({
   component: InventoryManagerPage,
 });
 
+const inventoryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/inventory",
+  component: InventoryPage,
+});
+
 // Create the route tree
 const routeTree = rootRoute.addChildren([
   homeRoute,
   profileRoute,
   instagramGeneratorRoute,
   inventoryManagerRoute,
+  inventoryRoute,
   // OAuth routes are handled automatically by Deco runtime
 ]);
 

@@ -1,11 +1,11 @@
 import React from "react";
 import { Link } from "@tanstack/react-router";
-import { 
-  Database, 
-  Smartphone, 
-  BarChart3, 
-  FileSpreadsheet, 
-  MessageSquare, 
+import {
+  Database,
+  Smartphone,
+  BarChart3,
+  FileSpreadsheet,
+  MessageSquare,
   Settings,
   Zap,
   TrendingUp
@@ -26,7 +26,7 @@ const inventoryTools: InventoryTool[] = [
   {
     id: "inventory-manager",
     title: "Gestor de Inventário",
-    description: "Adicione peças ao catálogo com análise automática de IA. Integração completa com Google Sheets.",
+    description: "Adicione peças ao catálogo com análise automática de IA. Salvamento automático e organização inteligente.",
     icon: <Database className="w-8 h-8" />,
     status: "available",
     href: "/inventory-manager",
@@ -53,9 +53,9 @@ const inventoryTools: InventoryTool[] = [
     bgColor: "bg-green-50",
   },
   {
-    id: "google-sheets-sync",
-    title: "Sincronização Google Sheets",
-    description: "Mantenha seu catálogo sempre atualizado com sincronização automática.",
+    id: "data-sync",
+    title: "Sincronização de Dados",
+    description: "Mantenha seu catálogo sempre atualizado com sincronização automática entre dispositivos.",
     icon: <FileSpreadsheet className="w-8 h-8" />,
     status: "coming-soon",
     color: "text-orange-600",
@@ -108,7 +108,7 @@ export function InventoryToolsGrid() {
             Ferramentas de Gestão
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Tudo que você precisa para transformar seu brechó em um negócio digital 
+            Tudo que você precisa para transformar seu brechó em um negócio digital
             organizado e lucrativo.
           </p>
         </div>
@@ -117,11 +117,10 @@ export function InventoryToolsGrid() {
           {inventoryTools.map((tool) => (
             <div
               key={tool.id}
-              className={`relative group rounded-xl p-6 border-2 transition-all duration-300 ${
-                tool.status === "available"
+              className={`relative group rounded-xl p-6 border-2 transition-all duration-300 ${tool.status === "available"
                   ? `${tool.bgColor} border-transparent hover:shadow-lg hover:-translate-y-1 cursor-pointer`
                   : "bg-white border-gray-200 cursor-not-allowed"
-              }`}
+                }`}
             >
               {/* Status Badge */}
               <div className="absolute top-4 right-4">
@@ -143,21 +142,18 @@ export function InventoryToolsGrid() {
               </div>
 
               {/* Tool Icon */}
-              <div className={`w-12 h-12 rounded-lg flex items-center justify-center mb-4 ${
-                tool.status === "available" ? "bg-white" : "bg-gray-100"
-              }`}>
+              <div className={`w-12 h-12 rounded-lg flex items-center justify-center mb-4 ${tool.status === "available" ? "bg-white" : "bg-gray-100"
+                }`}>
                 <div className={tool.color}>{tool.icon}</div>
               </div>
 
               {/* Tool Content */}
-              <h3 className={`text-xl font-semibold mb-2 ${
-                tool.status === "available" ? "text-gray-900" : "text-gray-500"
-              }`}>
+              <h3 className={`text-xl font-semibold mb-2 ${tool.status === "available" ? "text-gray-900" : "text-gray-500"
+                }`}>
                 {tool.title}
               </h3>
-              <p className={`text-sm leading-relaxed ${
-                tool.status === "available" ? "text-gray-600" : "text-gray-400"
-              }`}>
+              <p className={`text-sm leading-relaxed ${tool.status === "available" ? "text-gray-600" : "text-gray-400"
+                }`}>
                 {tool.description}
               </p>
 
@@ -165,9 +161,8 @@ export function InventoryToolsGrid() {
               {tool.status === "available" && tool.href && (
                 <div className="mt-6">
                   <Link to={tool.href}>
-                    <button className={`w-full py-2 px-4 rounded-lg font-medium transition-colors ${
-                      tool.color.replace("text-", "bg-").replace("-600", "-600") + " text-white hover:opacity-90"
-                    }`}>
+                    <button className={`w-full py-2 px-4 rounded-lg font-medium transition-colors ${tool.color.replace("text-", "bg-").replace("-600", "-600") + " text-white hover:opacity-90"
+                      }`}>
                       Acessar Ferramenta
                     </button>
                   </Link>
@@ -200,7 +195,7 @@ export function InventoryToolsGrid() {
               Pronto para transformar seu brechó?
             </h3>
             <p className="text-gray-600 mb-6">
-              Comece agora mesmo com o Gestor de Inventário e veja como a IA pode 
+              Comece agora mesmo com o Gestor de Inventário e veja como a IA pode
               revolucionar sua gestão de peças.
             </p>
             <Link to="/inventory-manager">

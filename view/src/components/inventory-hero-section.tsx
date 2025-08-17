@@ -1,11 +1,11 @@
 import React from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "./ui/button";
-import { 
-  Database, 
-  BarChart3, 
-  TrendingUp, 
-  Users, 
+import {
+  Database,
+  BarChart3,
+  TrendingUp,
+  Users,
   FileSpreadsheet,
   Smartphone,
   Zap
@@ -25,7 +25,7 @@ export function InventoryHeroSection() {
               </span>
             </h1>
             <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Transforme seu brechó com IA. Analise peças, organize seu catálogo e gere posts 
+              Transforme seu brechó com IA. Analise peças, organize seu catálogo e gere posts
               automaticamente para o Instagram. Tudo em uma plataforma integrada.
             </p>
           </div>
@@ -66,8 +66,8 @@ export function InventoryHeroSection() {
               <div className="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4 shadow-lg">
                 <FileSpreadsheet className="w-8 h-8 text-green-600" />
               </div>
-              <h3 className="text-2xl font-bold text-gray-900">Google Sheets</h3>
-              <p className="text-gray-600">Sincronização automática</p>
+              <h3 className="text-2xl font-bold text-gray-900">Salvamento Automático</h3>
+              <p className="text-gray-600">Dados sempre seguros</p>
             </div>
             <div className="text-center">
               <div className="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4 shadow-lg">
@@ -88,7 +88,7 @@ export function InventoryHeroSection() {
                 Inventário Organizado
               </h3>
               <p className="text-gray-600">
-                Mantenha seu catálogo sempre atualizado com análise automática de imagens e 
+                Mantenha seu catálogo sempre atualizado com análise automática de imagens e
                 organização inteligente por categorias, cores e tags.
               </p>
             </div>
@@ -101,7 +101,7 @@ export function InventoryHeroSection() {
                 Posts Automáticos
               </h3>
               <p className="text-gray-600">
-                Gere posts persuasivos para Instagram automaticamente, com descrições 
+                Gere posts persuasivos para Instagram automaticamente, com descrições
                 otimizadas e precificação inteligente baseada em análise de mercado.
               </p>
             </div>
@@ -114,7 +114,7 @@ export function InventoryHeroSection() {
                 Insights Valiosos
               </h3>
               <p className="text-gray-600">
-                Acompanhe tendências, analise performance de vendas e tome decisões 
+                Acompanhe tendências, analise performance de vendas e tome decisões
                 baseadas em dados reais do seu inventário.
               </p>
             </div>

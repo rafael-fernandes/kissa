@@ -3,6 +3,7 @@ import {
   useMutation,
   useQueryClient,
   useSuspenseQuery,
+  useQuery,
 } from "@tanstack/react-query";
 import { FailedToFetchUserError } from "@/components/logged-provider";
 import { toast } from "sonner";
@@ -75,10 +76,10 @@ export const useGenerateInstagramPost = () => {
       optionalInfo?: string;
     }) => client.GENERATE_INSTAGRAM_POST(input),
     onError: (error) => {
-      toast.error("Falha ao gerar post do Instagram. Tente novamente.");
+      toast.error("Falha ao gerar post. Tente novamente.");
     },
     onSuccess: () => {
-      toast.success("Post do Instagram gerado com sucesso!");
+      toast.success("Post gerado com sucesso!");
     },
   });
 };

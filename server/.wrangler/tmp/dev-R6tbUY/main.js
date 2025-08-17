@@ -92490,7 +92490,7 @@ init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
 var createGetUserTool = /* @__PURE__ */ __name((env3) => createPrivateTool({
   id: "GET_USER",
-  description: "Get the current logged in user",
+  description: "Get current authenticated user information",
   inputSchema: external_exports.object({}),
   outputSchema: external_exports.object({
     id: external_exports.string(),
@@ -92498,16 +92498,16 @@ var createGetUserTool = /* @__PURE__ */ __name((env3) => createPrivateTool({
     avatar: external_exports.string().nullable(),
     email: external_exports.string()
   }),
-  execute: /* @__PURE__ */ __name(async () => {
+  execute: /* @__PURE__ */ __name(async ({ context: context4 }) => {
     const user = env3.DECO_CHAT_REQUEST_CONTEXT.ensureAuthenticated();
     if (!user) {
-      throw new Error("User not found");
+      throw new Error("User not authenticated");
     }
     return {
       id: user.id,
-      name: user.user_metadata.full_name,
-      avatar: user.user_metadata.avatar_url,
-      email: user.email
+      name: user.user_metadata?.full_name || null,
+      avatar: user.user_metadata?.avatar_url || null,
+      email: user.email || ""
     };
   }, "execute")
 }), "createGetUserTool");
@@ -92734,39 +92734,22 @@ var tools = [
 ];
 
 // workflows.ts
-var createInventoryManagementWorkflow = /* @__PURE__ */ __name((env3) => {
+var createInventoryAnalysisWorkflow = /* @__PURE__ */ __name((env3) => {
   const deepTaggingStep = createStepFromTool(createDeepTaggingTool(env3));
-  const updateSpreadsheetStep = createStepFromTool(createDeepTaggingTool(env3));
   const generatePostStep = createStepFromTool(createGenerateInstagramPostTool(env3));
-  const savePostStep = createStepFromTool(createDeepTaggingTool(env3));
   return createWorkflow({
-    id: "INVENTORY_MANAGEMENT",
+    id: "INVENTORY_ANALYSIS",
     inputSchema: external_exports.object({
       imageUrl: external_exports.string().url().describe("URL da imagem da pe\xE7a"),
-      optionalInfo: external_exports.string().optional().describe("Informa\xE7\xF5es adicionais sobre a pe\xE7a"),
-      spreadsheetId: external_exports.string().describe("ID da planilha do Google Sheets"),
-      sheetName: external_exports.string().default("Invent\xE1rio").describe("Nome da aba da planilha")
+      optionalInfo: external_exports.string().optional().describe("Informa\xE7\xF5es adicionais sobre a pe\xE7a")
     }),
     outputSchema: external_exports.object({
       success: external_exports.boolean(),
       deepTaggingResult: external_exports.object({
         tags: external_exports.array(external_exports.string()),
-        colors: external_exports.array(external_exports.object({
-          name: external_exports.string(),
-          confidence: external_exports.number(),
-          hex_code: external_exports.string()
-        })),
-        items: external_exports.array(external_exports.object({
-          name: external_exports.string(),
-          category: external_exports.string(),
-          confidence: external_exports.number()
-        })),
-        labels: external_exports.array(external_exports.object({
-          name: external_exports.string(),
-          classification: external_exports.string(),
-          confidence: external_exports.number(),
-          secondary_classification: external_exports.string().nullable()
-        }))
+        colors: external_exports.array(external_exports.object({ name: external_exports.string(), confidence: external_exports.number(), hex_code: external_exports.string() })),
+        items: external_exports.array(external_exports.object({ name: external_exports.string(), category: external_exports.string(), confidence: external_exports.number() })),
+        labels: external_exports.array(external_exports.object({ name: external_exports.string(), classification: external_exports.string(), confidence: external_exports.number(), secondary_classification: external_exports.string().nullable() }))
       }),
       generatedPost: external_exports.object({
         itemName: external_exports.string(),
@@ -92774,13 +92757,11 @@ var createInventoryManagementWorkflow = /* @__PURE__ */ __name((env3) => {
         price: external_exports.string(),
         colorPalette: external_exports.string()
       }),
-      spreadsheetUpdated: external_exports.boolean(),
-      postSaved: external_exports.boolean(),
       message: external_exports.string()
     })
-  }).then(deepTaggingStep).then(updateSpreadsheetStep).then(generatePostStep).then(savePostStep).commit();
-}, "createInventoryManagementWorkflow");
-var workflows = [createInventoryManagementWorkflow];
+  }).then(deepTaggingStep).then(generatePostStep).commit();
+}, "createInventoryAnalysisWorkflow");
+var workflows = [createInventoryAnalysisWorkflow];
 
 // views.ts
 init_modules_watch_stub();

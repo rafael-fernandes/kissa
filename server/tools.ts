@@ -24,7 +24,7 @@ import type { Env } from "./main.ts";
 export const createGetUserTool = (env: Env) =>
   createPrivateTool({
     id: "GET_USER",
-    description: "Get the current logged in user",
+    description: "Get current authenticated user information",
     inputSchema: z.object({}),
     outputSchema: z.object({
       id: z.string(),
@@ -32,18 +32,16 @@ export const createGetUserTool = (env: Env) =>
       avatar: z.string().nullable(),
       email: z.string(),
     }),
-    execute: async () => {
+    execute: async ({ context }) => {
       const user = env.DECO_CHAT_REQUEST_CONTEXT.ensureAuthenticated();
-
       if (!user) {
-        throw new Error("User not found");
+        throw new Error("User not authenticated");
       }
-
       return {
         id: user.id,
-        name: user.user_metadata.full_name,
-        avatar: user.user_metadata.avatar_url,
-        email: user.email,
+        name: user.user_metadata?.full_name || null,
+        avatar: user.user_metadata?.avatar_url || null,
+        email: user.email || "",
       };
     },
   });

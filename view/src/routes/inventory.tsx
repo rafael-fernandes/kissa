@@ -1,0 +1,368 @@
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Database, Search, Eye, Trash2, Edit, Plus, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import { Link } from "@tanstack/react-router";
+import { Navbar } from "@/components/navbar";
+import { Footer } from "@/components/footer";
+
+interface InventoryItem {
+  id: number;
+  imageUrl: string;
+  tags: string;
+  colors: string;
+  items: string;
+  labels: string;
+  optionalInfo: string | null;
+  createdAt: string;
+  userId: string;
+  deepTaggingResult?: {
+    tags: string;
+    colors: string;
+  };
+}
+
+interface GeneratedPost {
+  id: number;
+  itemId: number;
+  itemName: string;
+  description: string;
+  price: string;
+  colorPalette: string;
+  createdAt: string;
+  userId: string;
+}
+
+export default function InventoryPage() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeTab, setActiveTab] = useState<"items" | "posts">("items");
+  const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
+  const [generatedPosts, setGeneratedPosts] = useState<GeneratedPost[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // Carregar dados do localStorage
+  const loadDataFromLocalStorage = () => {
+    try {
+      const items = JSON.parse(localStorage.getItem('kissa-inventory') || '[]');
+      const posts = JSON.parse(localStorage.getItem('kissa-posts') || '[]');
+
+      setInventoryItems(items);
+      setGeneratedPosts(posts);
+    } catch (error) {
+      console.error("Erro ao carregar dados do localStorage:", error);
+      setInventoryItems([]);
+      setGeneratedPosts([]);
+    }
+  };
+
+  // Carregar dados quando a página carrega
+  React.useEffect(() => {
+    loadDataFromLocalStorage();
+  }, []);
+
+  const filteredItems = inventoryItems.filter((item: InventoryItem) =>
+    item.optionalInfo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    JSON.parse(item.deepTaggingResult?.tags || "[]").some((tag: string) =>
+      tag.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+  );
+
+  const filteredPosts = generatedPosts.filter((post: GeneratedPost) =>
+    post.itemName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    post.description.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const parseJsonField = (field: any) => {
+    try {
+      if (typeof field === 'string') {
+        return JSON.parse(field);
+      }
+      return field || [];
+    } catch {
+      return [];
+    }
+  };
+
+  const handleRefresh = () => {
+    loadDataFromLocalStorage();
+    toast.success("Dados atualizados!");
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Navbar />
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <Database className="w-12 h-12 text-blue-600 mx-auto mb-4 animate-pulse" />
+            <p className="text-gray-600">Carregando inventário...</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-white">
+      <Navbar />
+
+      <div className="max-w-7xl mx-auto p-6 space-y-6">
+        {/* Header */}
+        <div className="text-center">
+          <h1 className="text-4xl font-bold text-gray-900 mb-4 flex items-center justify-center">
+            <Database className="w-10 h-10 mr-3 text-blue-600" />
+            Inventário Kissa
+          </h1>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            Visualize e gerencie todas as peças analisadas e posts gerados
+          </p>
+        </div>
+
+        {/* Search and Filters */}
+        <div className="bg-white rounded-xl p-6 shadow-lg border border-gray-200">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Input
+                  placeholder="Buscar por tags, descrição, nome da peça..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleRefresh} variant="outline">
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Atualizar
+              </Button>
+              <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white">
+                <Link to="/inventory-manager">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Adicionar Nova Peça
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="bg-white rounded-xl shadow-lg border border-gray-200">
+          <div className="border-b border-gray-200">
+            <nav className="flex space-x-8 px-6">
+              <button
+                onClick={() => setActiveTab("items")}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === "items"
+                  ? "border-blue-500 text-blue-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  }`}
+              >
+                Itens do Inventário ({inventoryItems.length})
+              </button>
+              <button
+                onClick={() => setActiveTab("posts")}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === "posts"
+                  ? "border-blue-500 text-blue-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  }`}
+              >
+                Posts Gerados ({generatedPosts.length})
+              </button>
+            </nav>
+          </div>
+
+          <div className="p-6">
+            {/* Tab: Itens do Inventário */}
+            {activeTab === "items" && (
+              <div className="space-y-4">
+                <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+                  Itens do Inventário
+                </h2>
+
+                {filteredItems.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Database className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                    <p className="text-gray-500">
+                      {inventoryItems.length === 0
+                        ? "Nenhum item no inventário ainda. Use o Gestor de Inventário para adicionar peças!"
+                        : "Nenhum item encontrado com essa busca."
+                      }
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid gap-4">
+                    {filteredItems.map((item: InventoryItem) => (
+                      <div key={item.id} className="bg-gray-50 rounded-lg p-6 border border-gray-200">
+                        <div className="flex flex-col lg:flex-row gap-6">
+                          {/* Imagem */}
+                          <div className="lg:w-48 lg:h-48 flex-shrink-0">
+                            <img
+                              src={item.imageUrl}
+                              alt="Item do inventário"
+                              className="w-full h-full object-cover rounded-lg"
+                              onError={(e) => {
+                                e.currentTarget.src = "https://via.placeholder.com/200x200?text=Imagem+Indisponível";
+                              }}
+                            />
+                          </div>
+
+                          {/* Informações */}
+                          <div className="flex-1 space-y-4">
+                            <div className="flex justify-between items-start">
+                              <div>
+                                <h3 className="text-lg font-semibold text-gray-900">
+                                  Item #{item.id}
+                                </h3>
+                                <p className="text-sm text-gray-500">
+                                  Criado em {new Date(item.createdAt).toLocaleDateString('pt-BR')}
+                                </p>
+                              </div>
+                              <div className="flex gap-2">
+                                <Button variant="outline" size="sm">
+                                  <Eye className="w-4 h-4 mr-2" />
+                                  Ver
+                                </Button>
+                                <Button variant="outline" size="sm">
+                                  <Edit className="w-4 h-4 mr-2" />
+                                  Editar
+                                </Button>
+                                <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  Excluir
+                                </Button>
+                              </div>
+                            </div>
+
+                            {/* Tags */}
+                            <div>
+                              <h4 className="font-medium text-gray-700 mb-2">Tags:</h4>
+                              <div className="flex flex-wrap gap-2">
+                                {parseJsonField(item.deepTaggingResult?.tags).map((tag: string, index: number) => (
+                                  <span key={index} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
+                                    {tag}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Cores */}
+                            <div>
+                              <h4 className="font-medium text-gray-700 mb-2">Cores:</h4>
+                              <div className="flex gap-2">
+                                {parseJsonField(item.deepTaggingResult?.colors).map((color: any, index: number) => (
+                                  <div key={index} className="flex items-center gap-2">
+                                    <div
+                                      className="w-4 h-4 rounded border border-gray-300"
+                                      style={{ backgroundColor: color.hex_code }}
+                                    />
+                                    <span className="text-sm text-gray-600">{color.name}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Informações adicionais */}
+                            {item.optionalInfo && (
+                              <div>
+                                <h4 className="font-medium text-gray-700 mb-2">Informações:</h4>
+                                <p className="text-gray-600">{item.optionalInfo}</p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Tab: Posts Gerados */}
+            {activeTab === "posts" && (
+              <div className="space-y-4">
+                <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+                  Posts Gerados
+                </h2>
+
+                {filteredPosts.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Database className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                    <p className="text-gray-500">
+                      {generatedPosts.length === 0
+                        ? "Nenhum post gerado ainda. Use o Gestor de Inventário para criar posts!"
+                        : "Nenhum post encontrado com essa busca."
+                      }
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid gap-4">
+                    {filteredPosts.map((post: GeneratedPost) => (
+                      <div key={post.id} className="bg-gray-50 rounded-lg p-6 border border-gray-200">
+                        <div className="flex justify-between items-start mb-4">
+                          <div>
+                            <h3 className="text-xl font-bold text-gray-900">
+                              {post.itemName}
+                            </h3>
+                            <p className="text-sm text-gray-500">
+                              Post #{post.id} - Criado em {new Date(post.createdAt).toLocaleDateString('pt-BR')}
+                            </p>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button variant="outline" size="sm">
+                              <Eye className="w-4 h-4 mr-2" />
+                              Ver
+                            </Button>
+                            <Button variant="outline" size="sm">
+                              <Edit className="w-4 h-4 mr-2" />
+                              Editar
+                            </Button>
+                            <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Excluir
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 gap-6">
+                          {/* Descrição e Preço */}
+                          <div className="space-y-4">
+                            <div>
+                              <h4 className="font-medium text-gray-700 mb-2">Descrição:</h4>
+                              <p className="text-gray-600">{post.description}</p>
+                            </div>
+                            <div>
+                              <h4 className="font-medium text-gray-700 mb-2">Preço:</h4>
+                              <p className="text-2xl font-bold text-green-600">{post.price}</p>
+                            </div>
+                          </div>
+
+                          {/* Paleta de Cores */}
+                          <div>
+                            <h4 className="font-medium text-gray-700 mb-2">Paleta de Cores:</h4>
+                            <div className="space-y-2">
+                              {post.colorPalette.split('\n').map((color: string, index: number) => (
+                                <div key={index} className="flex items-center gap-2">
+                                  <div className="w-4 h-4 bg-gray-200 rounded border border-gray-300" />
+                                  <span className="text-gray-600">{color}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <Footer />
+    </div>
+  );
+}
