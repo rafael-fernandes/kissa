@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import { createRoute, Link, type RootRoute } from "@tanstack/react-router";
 import {
   CheckCircle,
@@ -7,6 +8,8 @@ import {
   Sparkles,
   Trash2,
   User,
+  Image,
+  Tag,
 } from "lucide-react";
 import {
   useDeleteTodo,
@@ -14,88 +17,181 @@ import {
   useListTodos,
   useOptionalUser,
   useToggleTodo,
+  useDeepTagging,
 } from "@/lib/hooks";
 import LoggedProvider from "@/components/logged-provider";
 import { Button } from "@/components/ui/button";
 
-function PublicTodoList() {
-  const { data: todos } = useListTodos();
-  const toggleTodo = useToggleTodo();
-  const deleteTodo = useDeleteTodo();
+function ImageAnalysis() {
+  const [imageUrl, setImageUrl] = useState("");
+  const deepTagging = useDeepTagging();
 
-  const handleToggle = (todoId: number) => {
-    toggleTodo.mutate(todoId);
+  const handleAnalyzeImage = () => {
+    if (imageUrl.trim()) {
+      deepTagging.mutate(imageUrl.trim());
+    }
   };
 
-  const handleDelete = (e: React.MouseEvent, todoId: number) => {
-    e.stopPropagation(); // Prevent triggering the toggle
-    deleteTodo.mutate(todoId);
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleAnalyzeImage();
+    }
   };
+
+  // Type assertion para os dados retornados pela tool
+  const analysisData = deepTagging.data as {
+    tags: string[];
+    colors: Array<{
+      name: string;
+      confidence: number;
+      hex_code: string;
+    }>;
+    items: Array<{
+      name: string;
+      category: string;
+      confidence: number;
+    }>;
+    labels: Array<{
+      name: string;
+      classification: string;
+      confidence: number;
+      secondary_classification: string | null;
+    }>;
+    raw: any;
+  } | undefined;
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-medium text-white">TODOs (Public)</h2>
+      <h2 className="text-lg font-medium text-white">Análise de Imagem</h2>
 
-      {todos?.todos && todos.todos.length > 0
-        ? (
-          <div className="space-y-2">
-            {todos.todos.slice(0, 3).map((todo) => (
-              <div
-                key={todo.id}
-                className="group relative bg-slate-800 border border-slate-700 rounded-lg p-3 flex items-center gap-3 hover:bg-slate-700 transition-colors"
-              >
-                <button
-                  onClick={() => handleToggle(todo.id)}
-                  disabled={toggleTodo.isPending || deleteTodo.isPending}
-                  className="flex-1 flex items-center gap-3 disabled:cursor-not-allowed text-left"
-                >
-                  <div className="flex-shrink-0">
-                    {toggleTodo.isPending && toggleTodo.variables === todo.id
-                      ? (
-                        <Loader className="w-4 h-4 text-slate-400 animate-spin" />
-                      )
-                      : todo.completed
-                      ? <CheckCircle className="w-4 h-4 text-slate-400" />
-                      : <Circle className="w-4 h-4 text-slate-500" />}
-                  </div>
-                  <span
-                    className={`flex-1 text-sm ${
-                      todo.completed
-                        ? "text-slate-400 line-through"
-                        : "text-slate-200"
-                    }`}
-                  >
-                    {todo.title}
-                  </span>
-                </button>
-
-                {/* Delete button - only visible on hover */}
-                <button
-                  onClick={(e) => handleDelete(e, todo.id)}
-                  disabled={deleteTodo.isPending || toggleTodo.isPending}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 p-1 hover:bg-slate-600 rounded disabled:cursor-not-allowed flex-shrink-0"
-                  title="Delete todo"
-                >
-                  {deleteTodo.isPending && deleteTodo.variables === todo.id
-                    ? <Loader className="w-3 h-3 text-slate-400 animate-spin" />
-                    : (
-                      <Trash2 className="w-3 h-3 text-slate-400 hover:text-red-400 transition-colors" />
-                    )}
-                </button>
-              </div>
-            ))}
-            {todos.todos.length > 3 && (
-              <p className="text-xs text-slate-500 text-center">
-                +{todos.todos.length - 3} more
-              </p>
+      <div className="space-y-3">
+        <div className="flex gap-2">
+          <input
+            type="url"
+            placeholder="Cole a URL da imagem aqui..."
+            value={imageUrl}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setImageUrl(e.target.value)}
+            onKeyPress={handleKeyPress}
+            className="flex-1 h-10 rounded-md border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+          <Button
+            onClick={handleAnalyzeImage}
+            disabled={!imageUrl.trim() || deepTagging.isPending}
+            className="bg-blue-600 hover:bg-blue-500 text-white border-blue-500"
+          >
+            {deepTagging.isPending ? (
+              <>
+                <Loader className="w-4 h-4 animate-spin mr-2" />
+                Analisando...
+              </>
+            ) : (
+              <>
+                <Image className="w-4 h-4 mr-2" />
+                Analisar
+              </>
             )}
-          </div>
-        )
-        : (
-          <div className="bg-slate-800 border border-slate-700 rounded-lg p-4 text-center">
-            <p className="text-sm text-slate-400">No todos yet</p>
+          </Button>
+        </div>
+
+        {analysisData && (
+          <div className="bg-slate-800 border border-slate-700 rounded-lg p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Tag className="w-4 h-4 text-blue-400" />
+              <h3 className="text-sm font-medium text-white">Análise da Imagem</h3>
+            </div>
+
+            {/* Tags Principais */}
+            {analysisData.tags && analysisData.tags.length > 0 && (
+              <div className="mb-4">
+                <h4 className="text-xs font-medium text-slate-300 mb-2">Tags Identificadas</h4>
+                <div className="flex flex-wrap gap-2">
+                  {analysisData.tags.slice(0, 10).map((tag: string, index: number) => (
+                    <span
+                      key={index}
+                      className="px-2 py-1 bg-blue-600 text-white text-xs rounded-full"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                  {analysisData.tags.length > 10 && (
+                    <span className="px-2 py-1 bg-slate-600 text-slate-300 text-xs rounded-full">
+                      +{analysisData.tags.length - 10} mais
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Cores */}
+            {analysisData.colors && analysisData.colors.length > 0 && (
+              <div className="mb-4">
+                <h4 className="text-xs font-medium text-slate-300 mb-2">Cores Detectadas</h4>
+                <div className="flex flex-wrap gap-2">
+                  {analysisData.colors.slice(0, 5).map((color: any, index: number) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <div
+                        className="w-4 h-4 rounded-full border border-slate-600"
+                        style={{ backgroundColor: `#${color.hex_code}` }}
+                      />
+                      <span className="text-xs text-slate-300">
+                        {color.name} ({(color.confidence * 100).toFixed(1)}%)
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Itens */}
+            {analysisData.items && analysisData.items.length > 0 && (
+              <div className="mb-4">
+                <h4 className="text-xs font-medium text-slate-300 mb-2">Itens Detectados</h4>
+                <div className="flex flex-wrap gap-2">
+                  {analysisData.items.map((item: any, index: number) => (
+                    <span
+                      key={index}
+                      className="px-2 py-1 bg-green-600 text-white text-xs rounded-full"
+                    >
+                      {item.name} ({(item.confidence * 100).toFixed(1)}%)
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Labels */}
+            {analysisData.labels && analysisData.labels.length > 0 && (
+              <div className="mb-4">
+                <h4 className="text-xs font-medium text-slate-300 mb-2">Classificações</h4>
+                <div className="grid grid-cols-2 gap-2">
+                  {analysisData.labels.slice(0, 8).map((label, index) => (
+                    <div key={index} className="text-xs">
+                      <span className="text-blue-400 font-medium">{label.name}</span>
+                      <span className="text-slate-400 ml-1">({(label.confidence * 100).toFixed(1)}%)</span>
+                      <div className="text-slate-500 text-xs">{label.classification}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(!analysisData.tags || analysisData.tags.length === 0) &&
+              (!analysisData.colors || analysisData.colors.length === 0) &&
+              (!analysisData.items || analysisData.items.length === 0) &&
+              (!analysisData.labels || analysisData.labels.length === 0) && (
+                <p className="text-sm text-slate-400">Nenhuma informação foi identificada nesta imagem.</p>
+              )}
           </div>
         )}
+
+        {deepTagging.error && (
+          <div className="bg-red-900/20 border border-red-700 rounded-lg p-4">
+            <p className="text-sm text-red-400">
+              Erro ao analisar a imagem: {deepTagging.error.message}
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -190,10 +286,10 @@ function HomePage() {
             />
             <div>
               <h1 className="text-xl font-semibold text-white">
-                Deco MCP Template
+                Análise de Imagem com IA
               </h1>
               <p className="text-sm text-slate-400">
-                React + Tailwind + Authentication
+                Identifique tags e conteúdo em imagens usando Deep Tagging
               </p>
             </div>
           </div>
@@ -235,7 +331,7 @@ function HomePage() {
         <div className="grid md:grid-cols-2 gap-8 min-h-[400px]">
           {/* Left Column - Public Content */}
           <div>
-            <PublicTodoList />
+            <ImageAnalysis />
           </div>
 
           {/* Right Column - Auth Content */}
@@ -253,8 +349,7 @@ function HomePage() {
         {/* Footer */}
         <div className="mt-12 pt-6 border-t border-slate-700">
           <p className="text-xs text-slate-500 text-center">
-            Template includes: Tools, Workflows, Authentication, Database
-            (SQLite + Drizzle)
+            Aplicação de análise de imagem usando Deep Tagging API e MCP Server
           </p>
         </div>
       </div>

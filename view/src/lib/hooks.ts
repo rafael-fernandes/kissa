@@ -1,4 +1,4 @@
-import { client } from "./rpc";
+import { client } from "./rpc-client";
 import {
   useMutation,
   useQueryClient,
@@ -15,7 +15,7 @@ export const useUser = () => {
   return useSuspenseQuery({
     queryKey: ["user"],
     queryFn: () =>
-      client.GET_USER({}, {
+      client.GET_USER({
         handleResponse: (res: Response) => {
           if (res.status === 401) {
             throw new FailedToFetchUserError(
@@ -40,7 +40,7 @@ export const useOptionalUser = () => {
   return useSuspenseQuery({
     queryKey: ["user"],
     queryFn: () =>
-      client.GET_USER({}, {
+      client.GET_USER({
         handleResponse: async (res: Response) => {
           if (res.status === 401) {
             return null;
@@ -59,15 +59,15 @@ export const useOptionalUser = () => {
 export const useListTodos = () => {
   return useSuspenseQuery({
     queryKey: ["todos"],
-    queryFn: () => client.LIST_TODOS({}),
+    queryFn: () => client.LIST_TODOS(),
   });
 };
 
 export const useGenerateTodoWithAI = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => client.GENERATE_TODO_WITH_AI({}),
-    onSuccess: (data) => {
+    mutationFn: () => client.GENERATE_TODO_WITH_AI(),
+    onSuccess: (data: any) => {
       queryClient.setQueryData(["todos"], (old: any) => {
         if (!old?.todos) return old;
         return {
@@ -92,7 +92,7 @@ export const useToggleTodo = () => {
           return res.json();
         },
       }),
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       // Update the todos list with the updated todo
       queryClient.setQueryData(["todos"], (old: any) => {
         if (!old?.todos) return old;
@@ -120,7 +120,7 @@ export const useDeleteTodo = () => {
           return res.json();
         },
       }),
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       // Remove the deleted todo from the todos list
       queryClient.setQueryData(["todos"], (old: any) => {
         if (!old?.todos) return old;
@@ -130,6 +130,18 @@ export const useDeleteTodo = () => {
         };
       });
       toast.success("Todo deleted successfully");
+    },
+  });
+};
+
+/**
+ * Hook for Deep Tagging tool
+ */
+export const useDeepTagging = () => {
+  return useMutation({
+    mutationFn: (imageUrl: string) => client.DEEP_TAGGING({ imageUrl }),
+    onError: (error) => {
+      toast.error("Falha ao analisar a imagem. Verifique se a URL é válida.");
     },
   });
 };

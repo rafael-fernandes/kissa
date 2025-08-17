@@ -231,31 +231,66 @@ export const createDeepTaggingTool = (env: Env) =>
     }),
     outputSchema: z.object({
       tags: z.array(z.string()),
+      colors: z.array(z.object({
+        name: z.string(),
+        confidence: z.number(),
+        hex_code: z.string(),
+      })),
+      items: z.array(z.object({
+        name: z.string(),
+        category: z.string(),
+        confidence: z.number(),
+      })),
+      labels: z.array(z.object({
+        name: z.string(),
+        classification: z.string(),
+        confidence: z.number(),
+        secondary_classification: z.string().nullable(),
+      })),
       raw: z.any(),
     }),
     execute: async ({ context }) => {
-      const apiKey = "80faafed6c0e744576f6987b9119e322ad9d2679b1498d38ac800dadb43df05e";
-      const response = await fetch("https://cloudapi.lykdat.com/v1/detection/tags", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          "x-api-key": apiKey,
-        },
-        body: new URLSearchParams({
-          image_url: context.imageUrl,
-        }),
-      });
+      try {
+        const apiKey = "80faafed6c0e744576f6987b9119e322ad9d2679b1498d38ac800dadb43df05e";
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Lykdat API error: ${response.statusText} - ${errorText}`);
+        const response = await fetch("https://cloudapi.lykdat.com/v1/detection/tags", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "x-api-key": apiKey,
+          },
+          body: new URLSearchParams({
+            image_url: context.imageUrl,
+          }),
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`Lykdat API error: ${response.statusText} - ${errorText}`);
+        }
+
+        const result = await response.json();
+
+        // Extrair dados da resposta da API
+        const data = result?.data || {};
+
+        // Criar array de tags combinando labels, items e cores
+        const allTags = [
+          ...(data.labels?.map((label: any) => label.name) || []),
+          ...(data.items?.map((item: any) => item.name) || []),
+          ...(data.colors?.map((color: any) => color.name) || []),
+        ];
+
+        return {
+          tags: allTags,
+          colors: data.colors || [],
+          items: data.items || [],
+          labels: data.labels || [],
+          raw: result,
+        };
+      } catch (error) {
+        throw error;
       }
-
-      const result = await response.json();
-      return {
-        tags: result?.tags ?? [],
-        raw: result,
-      };
     },
   });
 
