@@ -4,7 +4,7 @@ import { Instagram, Mail, Heart } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-gray-900 text-white">
+    <footer className="bg-gray-900 text-white w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
@@ -16,8 +16,8 @@ export function Footer() {
               <span className="text-xl font-bold">Kissa</span>
             </div>
             <p className="text-gray-300 mb-4 max-w-md">
-              Ferramentas inteligentes para transformar seu brechó. 
-              Comece com o Gerador de Posts do Instagram e revolucione suas vendas.
+              Plataforma completa para gestão inteligente de brechós.
+              Análise de imagens com IA, geração de posts e controle de inventário em um só lugar.
             </p>
             <div className="flex space-x-4">
               <a
@@ -43,20 +43,25 @@ export function Footer() {
             <ul className="space-y-2">
               <li>
                 <Link
-                  to="/instagram-generator"
+                  to="/"
                   className="text-gray-300 hover:text-white transition-colors"
                 >
-                  Gerador de Posts
+                  Gestor de Inventário
                 </Link>
               </li>
               <li>
-                <span className="text-gray-500">Calculadora de Preços</span>
+                <Link
+                  to="/inventory"
+                  className="text-gray-300 hover:text-white transition-colors"
+                >
+                  Visualizar Inventário
+                </Link>
               </li>
               <li>
-                <span className="text-gray-500">Analytics de Vendas</span>
+                <span className="text-gray-500">Análise de Tendências</span>
               </li>
               <li>
-                <span className="text-gray-500">Agendamento</span>
+                <span className="text-gray-500">Relatórios Avançados</span>
               </li>
             </ul>
           </div>
@@ -94,7 +99,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-400 text-sm">
-            © 2024 Kissa. Todos os direitos reservados.
+            © 2025 Kissa. Todos os direitos reservados.
           </p>
           <p className="text-gray-400 text-sm flex items-center mt-4 md:mt-0">
             Feito com <Heart className="w-4 h-4 mx-1 text-red-500" /> para brechós

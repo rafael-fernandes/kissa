@@ -4,6 +4,7 @@ import { RouterProvider, createRouter, createRootRoute, createRoute, Outlet } fr
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "./components/ui/sonner";
+import { Footer } from "./components/footer";
 import "./styles.css";
 
 // Import components directly
@@ -13,14 +14,22 @@ import InstagramGeneratorPage from "./routes/instagram-generator";
 import InventoryManagerPage from "./routes/inventory-manager";
 import InventoryPage from "./routes/inventory";
 
+// Layout wrapper component
+function LayoutWrapper() {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <main className="flex-1 pb-8">
+        <Outlet />
+      </main>
+      <Footer />
+      <Toaster />
+    </div>
+  );
+}
+
 // Create a root route
 const rootRoute = createRootRoute({
-  component: () => (
-    <>
-      <Outlet />
-      <Toaster />
-    </>
-  ),
+  component: LayoutWrapper,
 });
 
 // Create individual routes
