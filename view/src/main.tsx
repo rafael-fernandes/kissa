@@ -53,6 +53,7 @@ const routeTree = rootRoute.addChildren([
   profileRoute,
   instagramGeneratorRoute,
   inventoryManagerRoute,
+  // OAuth routes are handled automatically by Deco runtime
 ]);
 
 // Create the router instance

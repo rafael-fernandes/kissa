@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Button } from "./ui/button";
-import { User, LogIn, Menu, X, Database, Smartphone } from "lucide-react";
-import { useOptionalUser } from "../lib/hooks";
+import { Menu, X, Database, Smartphone } from "lucide-react";
+import { DecoButton } from "./deco-button";
 
 export function Navbar() {
-  const user = useOptionalUser();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
@@ -51,26 +49,7 @@ export function Navbar() {
 
           {/* User Section */}
           <div className="flex items-center space-x-4">
-            {user ? (
-              <div className="flex items-center space-x-3">
-                <span className="text-sm text-gray-700 hidden sm:block">
-                  Olá, {user.name || user.email}
-                </span>
-                <Link to="/profile">
-                  <Button variant="outline" size="sm" className="flex items-center">
-                    <User className="w-4 h-4 mr-2" />
-                    Perfil
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <Link to="/oauth/start">
-                <Button size="sm" className="flex items-center">
-                  <LogIn className="w-4 h-4 mr-2" />
-                  Entrar
-                </Button>
-              </Link>
-            )}
+            <DecoButton />
 
             {/* Mobile menu button */}
             <button
