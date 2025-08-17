@@ -6,8 +6,13 @@
  */
 import { integer, sqliteTable, text } from "@deco/workers-runtime/drizzle";
 
-export const todosTable = sqliteTable("todos", {
-  id: integer("id").primaryKey(),
-  title: text("title"),
-  completed: integer("completed").default(0),
-});
+// Schema para futuras funcionalidades do brechó
+// Exemplo: posts gerados, histórico de análises, configurações de usuário, etc.
+
+// export const postsTable = sqliteTable("posts", {
+//   id: integer("id").primaryKey(),
+//   imageUrl: text("image_url"),
+//   generatedContent: text("generated_content"),
+//   createdAt: integer("created_at", { mode: 'timestamp' }),
+//   userId: text("user_id"),
+// });

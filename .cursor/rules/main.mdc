@@ -429,11 +429,8 @@ Define your schema in `server/schema.ts`:
 // server/schema.ts
 import { integer, sqliteTable, text } from "@deco/workers-runtime/drizzle";
 
-export const todosTable = sqliteTable("todos", {
-  id: integer("id").primaryKey(),
-  title: text("title"),
-  completed: integer("completed").default(0),
-});
+// Schema para futuras funcionalidades do brechó
+// Exemplo: posts gerados, histórico de análises, configurações de usuário, etc.
 
 export const usersTable = sqliteTable("users", {
   id: integer("id").primaryKey(),
@@ -441,6 +438,14 @@ export const usersTable = sqliteTable("users", {
   name: text("name"),
   createdAt: integer("created_at", { mode: 'timestamp' }),
 });
+
+// export const postsTable = sqliteTable("posts", {
+//   id: integer("id").primaryKey(),
+//   imageUrl: text("image_url"),
+//   generatedContent: text("generated_content"),
+//   createdAt: integer("created_at", { mode: 'timestamp' }),
+//   userId: text("user_id"),
+// });
 ```
 
 ### Database Operations Patterns
@@ -451,8 +456,9 @@ execute: async ({ context }) => {
   const db = await getDb(env);
   
   const newRecord = await db.insert(myTable).values({
-    title: context.title,
-    completed: 0,
+    name: context.name,
+    description: context.description,
+    // outros campos específicos da sua tabela
   }).returning({ id: myTable.id });
   
   return { id: newRecord[0].id };
@@ -470,7 +476,7 @@ execute: async ({ context }) => {
   // Select with conditions
   const filteredRecords = await db.select()
     .from(myTable)
-    .where(eq(myTable.completed, 1));
+    .where(eq(myTable.status, 'active'));
   
   // Select single record
   const singleRecord = await db.select()
@@ -498,7 +504,7 @@ execute: async ({ context }) => {
   }
   
   const updated = await db.update(myTable)
-    .set({ title: context.newTitle })
+    .set({ name: context.newName, description: context.newDescription })
     .where(eq(myTable.id, context.id))
     .returning();
   
@@ -587,18 +593,19 @@ Drizzle automatically generates TypeScript types from your schema:
 
 ```typescript
 import type { InferSelectModel, InferInsertModel } from "drizzle-orm";
-import { todosTable } from "./schema.ts";
+import { myTable } from "./schema.ts";
 
 // Generated types
-type Todo = InferSelectModel<typeof todosTable>;
-type NewTodo = InferInsertModel<typeof todosTable>;
+type MyRecord = InferSelectModel<typeof myTable>;
+type NewMyRecord = InferInsertModel<typeof myTable>;
 
 // Use in tool schemas
 outputSchema: z.object({
-  todo: z.object({
+  record: z.object({
     id: z.number(),
-    title: z.string().nullable(),
-    completed: z.boolean(),
+    name: z.string().nullable(),
+    description: z.string().nullable(),
+    // outros campos específicos da sua tabela
   }),
 })
 ```
@@ -611,30 +618,30 @@ import { eq, ne, gt, lt, and, or, desc, asc } from "drizzle-orm";
 
 // Multiple conditions
 const results = await db.select()
-  .from(todosTable)
+  .from(myTable)
   .where(and(
-    eq(todosTable.completed, 0),
-    ne(todosTable.title, null)
+    eq(myTable.status, 'active'),
+    ne(myTable.name, null)
   ))
-  .orderBy(desc(todosTable.id));
+  .orderBy(desc(myTable.id));
 
 // OR conditions
 const results = await db.select()
-  .from(todosTable)
+  .from(myTable)
   .where(or(
-    eq(todosTable.completed, 1),
-    gt(todosTable.id, 100)
+    eq(myTable.status, 'active'),
+    gt(myTable.id, 100)
   ));
 ```
 
 **Joins (if using multiple tables):**
 ```typescript
 const results = await db.select({
-  todo: todosTable,
+  record: myTable,
   user: usersTable,
 })
-.from(todosTable)
-.leftJoin(usersTable, eq(todosTable.userId, usersTable.id));
+.from(myTable)
+.leftJoin(usersTable, eq(myTable.userId, usersTable.id));
 ```
 
 ## Common Patterns

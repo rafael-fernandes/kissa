@@ -1,4 +1,4 @@
-// Tipos temporários para as tools até conseguirmos gerar os tipos corretamente
+// Tipos para as ferramentas do brechó
 export interface DeepTaggingInput {
   imageUrl: string;
 }
@@ -22,37 +22,6 @@ export interface DeepTaggingOutput {
     secondary_classification: string | null;
   }>;
   raw: any;
-}
-
-export interface Todo {
-  id: number;
-  title: string | null;
-  completed: boolean;
-}
-
-export interface ListTodosOutput {
-  todos: Todo[];
-}
-
-export interface GenerateTodoWithAIOutput {
-  todo: Todo;
-}
-
-export interface ToggleTodoInput {
-  id: number;
-}
-
-export interface ToggleTodoOutput {
-  todo: Todo;
-}
-
-export interface DeleteTodoInput {
-  id: number;
-}
-
-export interface DeleteTodoOutput {
-  success: boolean;
-  deletedId: number;
 }
 
 export interface User {
