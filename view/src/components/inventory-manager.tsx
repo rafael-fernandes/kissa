@@ -10,7 +10,9 @@ import {
   Smartphone,
   CheckCircle,
   AlertCircle,
-  Loader2
+  Loader2,
+  Eye,
+  Plus
 } from "lucide-react";
 
 export function InventoryManager() {
@@ -383,24 +385,31 @@ export function InventoryManager() {
           </div>
 
           <h2 className="text-2xl font-semibold text-gray-900 mb-4">
-            Workflow Concluído com Sucesso!
+            Workflow Concluído!
           </h2>
 
           <p className="text-gray-600 mb-6 max-w-md mx-auto">
-            A peça foi analisada, o post foi gerado e os dados foram salvos com sucesso.
-            Use o botão "Ver Inventário" para visualizar os dados salvos.
+            A peça foi analisada, o post foi gerado e os dados foram salvos com sucesso!
           </p>
 
           <div className="space-y-4">
-            <Button
-              onClick={resetForm}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
-            >
-              Adicionar Nova Peça
-            </Button>
+            <div className="flex gap-4 justify-center">
+              <Button
+                onClick={() => window.location.href = '/inventory'}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                <Eye className="w-5 h-5 mr-2" />
+                Ver Inventário
+              </Button>
 
-            <div className="text-sm text-gray-500">
-              Próximos passos: Relatórios, insights e análise de tendências em breve!
+              <Button
+                onClick={resetForm}
+                variant="outline"
+                className="border-gray-300 text-gray-700 hover:bg-gray-50"
+              >
+                <Plus className="w-5 h-5 mr-2" />
+                Adicionar Nova Peça
+              </Button>
             </div>
           </div>
         </div>
