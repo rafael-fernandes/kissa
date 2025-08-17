@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kissa": {
+      "type": "http",
+      "url": "https://localhost-4b9bb1f4.deco.host/mcp"
+    }
+  }
+}
