@@ -145,3 +145,22 @@ export const useDeepTagging = () => {
     },
   });
 };
+
+/**
+ * Hook for Instagram Post Generation tool
+ */
+export const useGenerateInstagramPost = () => {
+  return useMutation({
+    mutationFn: (input: {
+      imageUrl: string;
+      deepTaggingResult: any;
+      optionalInfo?: string;
+    }) => client.GENERATE_INSTAGRAM_POST(input),
+    onError: (error) => {
+      toast.error("Falha ao gerar post do Instagram. Tente novamente.");
+    },
+    onSuccess: () => {
+      toast.success("Post do Instagram gerado com sucesso!");
+    },
+  });
+};

@@ -294,6 +294,174 @@ export const createDeepTaggingTool = (env: Env) =>
     },
   });
 
+/**
+ * Tool: Generate Instagram Post for Thrift Store
+ * Generates Instagram posts for thrift store items using AI based on deep tagging results
+ */
+export const createGenerateInstagramPostTool = (env: Env) =>
+  createTool({
+    id: "GENERATE_INSTAGRAM_POST",
+    description: "Generate Instagram post content for thrift store items using AI based on deep tagging analysis",
+    inputSchema: z.object({
+      imageUrl: z.string().url(),
+      deepTaggingResult: z.object({
+        tags: z.array(z.string()),
+        colors: z.array(z.object({
+          name: z.string(),
+          confidence: z.number(),
+          hex_code: z.string(),
+        })),
+        items: z.array(z.object({
+          name: z.string(),
+          category: z.string(),
+          confidence: z.number(),
+        })),
+        labels: z.array(z.object({
+          name: z.string(),
+          classification: z.string(),
+          confidence: z.number(),
+          secondary_classification: z.string().nullable(),
+        })),
+      }),
+      optionalInfo: z.string().optional(),
+    }),
+    outputSchema: z.object({
+      post: z.object({
+        itemName: z.string(),
+        description: z.string(),
+        price: z.string(),
+        colorPalette: z.string(),
+      }),
+      usage: z.object({
+        promptTokens: z.number(),
+        completionTokens: z.number(),
+        totalTokens: z.number(),
+        transactionId: z.string(),
+      }),
+    }),
+    execute: async ({ context }) => {
+      try {
+        // Criar o prompt baseado no prompt anexado
+        const prompt = `Você é um especialista em criação de posts de Instagram para venda de peças de brechó. 
+
+ANÁLISE DA PEÇA:
+- URL da imagem: ${context.imageUrl}
+- Tags identificadas: ${context.deepTaggingResult.tags.join(', ')}
+- Cores predominantes: ${context.deepTaggingResult.colors.map(c => c.name).join(', ')}
+- Categorias: ${context.deepTaggingResult.items.map(i => i.name).join(', ')}
+- Informações adicionais: ${context.optionalInfo || 'Nenhuma informação adicional fornecida'}
+
+Sua tarefa é gerar um post no formato exato abaixo (quatro blocos textuais), sem títulos extras, mantendo tom acolhedor de brechó, claro e vendedor.
+
+FORMATO DE SAÍDA (obrigatório, manter exatamente esta estrutura e ordem):
+<nome da peça em CAIXA ALTA>
+
+<descrição curta em 2–4 frases, usando as tags de forma natural, incluindo material, modelagem, detalhes e estado. Tom amigável, máximo 2 emojis, sem hashtags, sem "Curta descrição".>
+
+R$ <valor único sugerido>
+
+<lista de 4–6 cores predominantes em português, apenas o nome da cor, uma por linha, ordenadas da mais presente para a menos presente. Sem códigos hexadecimais e sem percentuais.>
+
+PRECIFICAÇÃO (heurística para valor único em R$):
+- Base por categoria (ponto médio sugerido):
+  - Camiseta/Regata: R$ 60;
+  - Camisa/Blusa: R$ 120;
+  - Moletom/Tricô: R$ 150;
+  - Jaqueta/Casaco: R$ 220;
+  - Vestido: R$ 160;
+  - Saia/Calça/Alfaiataria: R$ 160;
+  - Jeans (calça/jaqueta): R$ 180;
+  - Bolsa/Sapato/Acessório: R$ 160.
+
+- Ajustes multiplicativos/adições:
+  - Estado: excelente x1.2; muito bom x1.0; bom x0.85; sinais de uso x0.7.
+  - Materiais nobres (linho/seda/lã/couro): x1.2–1.4 conforme evidência.
+  - Diferencial (vintage autêntico, bordado rico, modelagem rara): +R$ 20–80.
+  - Marca (se comprovada): popular x1.0; média x1.15; premium x1.35.
+  - Defeitos visíveis: −R$ 15–60.
+
+- Resultado: um único valor (arredondar para múltiplos de R$ 5).
+
+IMPORTANTE:
+- Nome da peça: sempre em caixa alta, sem prefixo "NOME DA PEÇA".
+- Descrição: texto corrido, sem título "Curta descrição".
+- Preço: apenas um valor único em R$, sem explicações, sem faixa.
+- Paleta de cores: somente os Nomes das cores, uma por linha, sem hexadecimais e sem percentuais.
+- Não inventar marca, tecido ou tamanho sem evidência visual clara ou informação explícita.
+- Não incluir hashtags, links, arrobas, telefones ou chamadas para ação.
+- Evitar caixa alta fora do título da peça.
+
+Analise a peça e gere o post seguindo exatamente o formato especificado.`;
+
+        // Schema para a resposta estruturada
+        const schema = {
+          type: "object",
+          properties: {
+            itemName: {
+              type: "string",
+              description: "Nome da peça em CAIXA ALTA"
+            },
+            description: {
+              type: "string",
+              description: "Descrição curta em 2-4 frases, usando as tags de forma natural, incluindo material, modelagem, detalhes e estado. Tom amigável, máximo 2 emojis, sem hashtags."
+            },
+            price: {
+              type: "string",
+              description: "Preço único em R$ (ex: R$ 145)"
+            },
+            colorPalette: {
+              type: "string",
+              description: "Lista de 4-6 cores predominantes em português, uma por linha, ordenadas da mais presente para a menos presente"
+            }
+          },
+          required: ["itemName", "description", "price", "colorPalette"]
+        };
+
+        // Chamar AI_GENERATE_OBJECT
+        const result = await env.DECO_CHAT_WORKSPACE_API.AI_GENERATE_OBJECT({
+          messages: [
+            {
+              role: "system",
+              content: "Você é um especialista em criação de posts de Instagram para brechó, focado em descrições persuasivas e precificação realista."
+            },
+            {
+              role: "user",
+              content: prompt
+            }
+          ],
+          schema,
+          model: "openai:gpt-4o-mini",
+          temperature: 0.7,
+          maxTokens: 1000
+        });
+
+        if (!result.object) {
+          throw new Error("AI não retornou dados estruturados");
+        }
+
+        return {
+          post: {
+            itemName: result.object.itemName as string,
+            description: result.object.description as string,
+            price: result.object.price as string,
+            colorPalette: result.object.colorPalette as string,
+          },
+          usage: {
+            promptTokens: result.usage.promptTokens,
+            completionTokens: result.usage.completionTokens,
+            totalTokens: result.usage.totalTokens,
+            transactionId: result.usage.transactionId || "unknown"
+          }
+        };
+
+      } catch (error) {
+        console.error("Erro ao gerar post do Instagram:", error);
+        const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
+        throw new Error(`Falha ao gerar post: ${errorMessage}`);
+      }
+    },
+  });
+
 export const tools = [
   createGetUserTool,
   createListTodosTool,
@@ -301,4 +469,5 @@ export const tools = [
   createToggleTodoTool,
   createDeleteTodoTool,
   createDeepTaggingTool,
+  createGenerateInstagramPostTool,
 ];

@@ -63,4 +63,26 @@ export interface User {
 
 export interface GetUserOutput {
   user: User;
+}
+
+// Tipos para GENERATE_INSTAGRAM_POST
+export interface GenerateInstagramPostInput {
+  imageUrl: string;
+  deepTaggingResult: DeepTaggingOutput;
+  optionalInfo?: string;
+}
+
+export interface GenerateInstagramPostOutput {
+  post: {
+    itemName: string;
+    description: string;
+    price: string;
+    colorPalette: string;
+  };
+  usage: {
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+    transactionId: string;
+  };
 } 

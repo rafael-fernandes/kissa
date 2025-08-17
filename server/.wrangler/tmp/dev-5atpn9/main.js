@@ -14734,13 +14734,13 @@ var require_ajv = __commonJS({
   }
 });
 
-// .wrangler/tmp/bundle-B2MIbv/middleware-loader.entry.ts
+// .wrangler/tmp/bundle-dbLiyr/middleware-loader.entry.ts
 init_modules_watch_stub();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
 
-// .wrangler/tmp/bundle-B2MIbv/middleware-insertion-facade.js
+// .wrangler/tmp/bundle-dbLiyr/middleware-insertion-facade.js
 init_modules_watch_stub();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
@@ -85885,13 +85885,168 @@ var createDeepTaggingTool = /* @__PURE__ */ __name((env3) => createTool2({
     }
   }, "execute")
 }), "createDeepTaggingTool");
+var createGenerateInstagramPostTool = /* @__PURE__ */ __name((env3) => createTool2({
+  id: "GENERATE_INSTAGRAM_POST",
+  description: "Generate Instagram post content for thrift store items using AI based on deep tagging analysis",
+  inputSchema: external_exports.object({
+    imageUrl: external_exports.string().url(),
+    deepTaggingResult: external_exports.object({
+      tags: external_exports.array(external_exports.string()),
+      colors: external_exports.array(external_exports.object({
+        name: external_exports.string(),
+        confidence: external_exports.number(),
+        hex_code: external_exports.string()
+      })),
+      items: external_exports.array(external_exports.object({
+        name: external_exports.string(),
+        category: external_exports.string(),
+        confidence: external_exports.number()
+      })),
+      labels: external_exports.array(external_exports.object({
+        name: external_exports.string(),
+        classification: external_exports.string(),
+        confidence: external_exports.number(),
+        secondary_classification: external_exports.string().nullable()
+      }))
+    }),
+    optionalInfo: external_exports.string().optional()
+  }),
+  outputSchema: external_exports.object({
+    post: external_exports.object({
+      itemName: external_exports.string(),
+      description: external_exports.string(),
+      price: external_exports.string(),
+      colorPalette: external_exports.string()
+    }),
+    usage: external_exports.object({
+      promptTokens: external_exports.number(),
+      completionTokens: external_exports.number(),
+      totalTokens: external_exports.number(),
+      transactionId: external_exports.string()
+    })
+  }),
+  execute: /* @__PURE__ */ __name(async ({ context: context3 }) => {
+    try {
+      const prompt = `Voc\xEA \xE9 um especialista em cria\xE7\xE3o de posts de Instagram para venda de pe\xE7as de brech\xF3. 
+
+AN\xC1LISE DA PE\xC7A:
+- URL da imagem: ${context3.imageUrl}
+- Tags identificadas: ${context3.deepTaggingResult.tags.join(", ")}
+- Cores predominantes: ${context3.deepTaggingResult.colors.map((c) => c.name).join(", ")}
+- Categorias: ${context3.deepTaggingResult.items.map((i) => i.name).join(", ")}
+- Informa\xE7\xF5es adicionais: ${context3.optionalInfo || "Nenhuma informa\xE7\xE3o adicional fornecida"}
+
+Sua tarefa \xE9 gerar um post no formato exato abaixo (quatro blocos textuais), sem t\xEDtulos extras, mantendo tom acolhedor de brech\xF3, claro e vendedor.
+
+FORMATO DE SA\xCDDA (obrigat\xF3rio, manter exatamente esta estrutura e ordem):
+<nome da pe\xE7a em CAIXA ALTA>
+
+<descri\xE7\xE3o curta em 2\u20134 frases, usando as tags de forma natural, incluindo material, modelagem, detalhes e estado. Tom amig\xE1vel, m\xE1ximo 2 emojis, sem hashtags, sem "Curta descri\xE7\xE3o".>
+
+R$ <valor \xFAnico sugerido>
+
+<lista de 4\u20136 cores predominantes em portugu\xEAs, apenas o nome da cor, uma por linha, ordenadas da mais presente para a menos presente. Sem c\xF3digos hexadecimais e sem percentuais.>
+
+PRECIFICA\xC7\xC3O (heur\xEDstica para valor \xFAnico em R$):
+- Base por categoria (ponto m\xE9dio sugerido):
+  - Camiseta/Regata: R$ 60;
+  - Camisa/Blusa: R$ 120;
+  - Moletom/Tric\xF4: R$ 150;
+  - Jaqueta/Casaco: R$ 220;
+  - Vestido: R$ 160;
+  - Saia/Cal\xE7a/Alfaiataria: R$ 160;
+  - Jeans (cal\xE7a/jaqueta): R$ 180;
+  - Bolsa/Sapato/Acess\xF3rio: R$ 160.
+
+- Ajustes multiplicativos/adi\xE7\xF5es:
+  - Estado: excelente x1.2; muito bom x1.0; bom x0.85; sinais de uso x0.7.
+  - Materiais nobres (linho/seda/l\xE3/couro): x1.2\u20131.4 conforme evid\xEAncia.
+  - Diferencial (vintage aut\xEAntico, bordado rico, modelagem rara): +R$ 20\u201380.
+  - Marca (se comprovada): popular x1.0; m\xE9dia x1.15; premium x1.35.
+  - Defeitos vis\xEDveis: \u2212R$ 15\u201360.
+
+- Resultado: um \xFAnico valor (arredondar para m\xFAltiplos de R$ 5).
+
+IMPORTANTE:
+- Nome da pe\xE7a: sempre em caixa alta, sem prefixo "NOME DA PE\xC7A".
+- Descri\xE7\xE3o: texto corrido, sem t\xEDtulo "Curta descri\xE7\xE3o".
+- Pre\xE7o: apenas um valor \xFAnico em R$, sem explica\xE7\xF5es, sem faixa.
+- Paleta de cores: somente os Nomes das cores, uma por linha, sem hexadecimais e sem percentuais.
+- N\xE3o inventar marca, tecido ou tamanho sem evid\xEAncia visual clara ou informa\xE7\xE3o expl\xEDcita.
+- N\xE3o incluir hashtags, links, arrobas, telefones ou chamadas para a\xE7\xE3o.
+- Evitar caixa alta fora do t\xEDtulo da pe\xE7a.
+
+Analise a pe\xE7a e gere o post seguindo exatamente o formato especificado.`;
+      const schema = {
+        type: "object",
+        properties: {
+          itemName: {
+            type: "string",
+            description: "Nome da pe\xE7a em CAIXA ALTA"
+          },
+          description: {
+            type: "string",
+            description: "Descri\xE7\xE3o curta em 2-4 frases, usando as tags de forma natural, incluindo material, modelagem, detalhes e estado. Tom amig\xE1vel, m\xE1ximo 2 emojis, sem hashtags."
+          },
+          price: {
+            type: "string",
+            description: "Pre\xE7o \xFAnico em R$ (ex: R$ 145)"
+          },
+          colorPalette: {
+            type: "string",
+            description: "Lista de 4-6 cores predominantes em portugu\xEAs, uma por linha, ordenadas da mais presente para a menos presente"
+          }
+        },
+        required: ["itemName", "description", "price", "colorPalette"]
+      };
+      const result = await env3.DECO_CHAT_WORKSPACE_API.AI_GENERATE_OBJECT({
+        messages: [
+          {
+            role: "system",
+            content: "Voc\xEA \xE9 um especialista em cria\xE7\xE3o de posts de Instagram para brech\xF3, focado em descri\xE7\xF5es persuasivas e precifica\xE7\xE3o realista."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        schema,
+        model: "openai:gpt-4o-mini",
+        temperature: 0.7,
+        maxTokens: 1e3
+      });
+      if (!result.object) {
+        throw new Error("AI n\xE3o retornou dados estruturados");
+      }
+      return {
+        post: {
+          itemName: result.object.itemName,
+          description: result.object.description,
+          price: result.object.price,
+          colorPalette: result.object.colorPalette
+        },
+        usage: {
+          promptTokens: result.usage.promptTokens,
+          completionTokens: result.usage.completionTokens,
+          totalTokens: result.usage.totalTokens,
+          transactionId: result.usage.transactionId || "unknown"
+        }
+      };
+    } catch (error3) {
+      console.error("Erro ao gerar post do Instagram:", error3);
+      const errorMessage = error3 instanceof Error ? error3.message : "Erro desconhecido";
+      throw new Error(`Falha ao gerar post: ${errorMessage}`);
+    }
+  }, "execute")
+}), "createGenerateInstagramPostTool");
 var tools = [
   createGetUserTool,
   createListTodosTool,
   createGenerateTodoWithAITool,
   createToggleTodoTool,
   createDeleteTodoTool,
-  createDeepTaggingTool
+  createDeepTaggingTool,
+  createGenerateInstagramPostTool
 ];
 
 // views.ts
@@ -86004,7 +86159,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env3, _ctx, middlewareCtx
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// .wrangler/tmp/bundle-B2MIbv/middleware-insertion-facade.js
+// .wrangler/tmp/bundle-dbLiyr/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -86040,7 +86195,7 @@ function __facade_invoke__(request, env3, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// .wrangler/tmp/bundle-B2MIbv/middleware-loader.entry.ts
+// .wrangler/tmp/bundle-dbLiyr/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class ___Facade_ScheduledController__ {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;

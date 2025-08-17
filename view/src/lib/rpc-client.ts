@@ -10,6 +10,8 @@ import type {
   DeleteTodoInput,
   DeleteTodoOutput,
   GetUserOutput,
+  GenerateInstagramPostInput,
+  GenerateInstagramPostOutput,
 } from "./types";
 
 // Cliente base do Deco - usando any temporariamente
@@ -42,5 +44,10 @@ export const client = {
   // User
   GET_USER: async (options?: any): Promise<GetUserOutput> => {
     return baseClient.GET_USER({}, options);
+  },
+
+  // Instagram Post Generation
+  GENERATE_INSTAGRAM_POST: async (input: GenerateInstagramPostInput): Promise<GenerateInstagramPostOutput> => {
+    return baseClient.GENERATE_INSTAGRAM_POST(input);
   },
 }; 
