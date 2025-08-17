@@ -218,10 +218,52 @@ export const createDeleteTodoTool = (env: Env) =>
     },
   });
 
+/**
+ * Tool: Deep Tagging (Lykdat)
+ * Tags an image using Lykdat Deep Tagging API.
+ */
+export const createDeepTaggingTool = (env: Env) =>
+  createTool({
+    id: "DEEP_TAGGING",
+    description: "Tag an image using Lykdat Deep Tagging API",
+    inputSchema: z.object({
+      imageUrl: z.string().url(),
+    }),
+    outputSchema: z.object({
+      tags: z.array(z.string()),
+      raw: z.any(),
+    }),
+    execute: async ({ context }) => {
+      const apiKey = "80faafed6c0e744576f6987b9119e322ad9d2679b1498d38ac800dadb43df05e";
+      const response = await fetch("https://cloudapi.lykdat.com/v1/detection/tags", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "x-api-key": apiKey,
+        },
+        body: new URLSearchParams({
+          image_url: context.imageUrl,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Lykdat API error: ${response.statusText} - ${errorText}`);
+      }
+
+      const result = await response.json();
+      return {
+        tags: result?.tags ?? [],
+        raw: result,
+      };
+    },
+  });
+
 export const tools = [
   createGetUserTool,
   createListTodosTool,
   createGenerateTodoWithAITool,
   createToggleTodoTool,
   createDeleteTodoTool,
+  createDeepTaggingTool,
 ];
