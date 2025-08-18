@@ -1,11 +1,10 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Database, Search, Eye, Trash2, Edit, Plus, RefreshCw, Star, Copy } from "lucide-react";
+import { Database, Search, Eye, Trash2, Edit, Plus, RefreshCw, Star, Copy, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { Navbar } from "@/components/navbar";
-import { useGenerateInstagramPost } from "@/lib/hooks";
 
 interface InventoryItem {
   id: number;
@@ -39,14 +38,10 @@ interface GeneratedPost {
 
 export default function InventoryPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState<"items" | "posts">("items");
+  const [activeTab, setActiveTab] = useState<"items">("items");
   const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
   const [generatedPosts, setGeneratedPosts] = useState<GeneratedPost[]>([]);
   const [loading, setLoading] = useState(false);
-  const [generatingPost, setGeneratingPost] = useState<number | null>(null); // ID do item sendo processado
-
-  // Hook para gerar posts do Instagram
-  const generatePost = useGenerateInstagramPost();
 
   // Carregar dados do localStorage
   const loadDataFromLocalStorage = () => {
@@ -226,88 +221,6 @@ export default function InventoryPage() {
     }
   };
 
-  // Função para gerar post usando a tool existente
-  const handleGeneratePost = async (item: InventoryItem) => {
-    try {
-      // Verificar se já existe um post para este item
-      const existingPost = generatedPosts.find(post => post.itemId === item.id);
-      if (existingPost) {
-        toast.error("Já existe um post para este item!");
-        return;
-      }
-
-      // Ativar loading para este item específico
-      setGeneratingPost(item.id);
-
-      // Mostrar notificação de início
-      toast.info(`Gerando post para "${getItemName(item.id) || item.optionalInfo || `Peça ${item.id}`}"...`, {
-        duration: 3000,
-      });
-
-      // Preparar dados para a tool de geração
-      const deepTaggingData = {
-        tags: item.deepTaggingResult?.tags || [],
-        colors: item.deepTaggingResult?.colors || [],
-        items: item.deepTaggingResult?.items || [],
-        labels: item.deepTaggingResult?.labels || []
-      };
-
-      // Chamar a tool real de geração de posts
-      const result = await generatePost.mutateAsync({
-        imageUrl: item.imageUrl,
-        deepTaggingResult: deepTaggingData,
-        optionalInfo: item.optionalInfo || ""
-      });
-
-      if (result.post) {
-        // Criar novo post com os dados gerados pela IA
-        const newPostId = Math.max(...generatedPosts.map(p => p.id), 0) + 1;
-
-        const newPost: GeneratedPost = {
-          id: newPostId,
-          itemId: item.id,
-          itemName: result.post.itemName,
-          description: result.post.description,
-          price: result.post.price,
-          colorPalette: result.post.colorPalette,
-          createdAt: new Date().toISOString(),
-          userId: 'local-user'
-        };
-
-        // Adicionar as cores reais do deepTaggingResult ao post
-        if (item.deepTaggingResult?.colors) {
-          try {
-            const colors = Array.isArray(item.deepTaggingResult.colors)
-              ? item.deepTaggingResult.colors
-              : JSON.parse(item.deepTaggingResult.colors || '[]');
-
-            // Adicionar as cores reais ao post para exibição
-            (newPost as any).realColors = colors;
-          } catch (error) {
-            console.warn('Erro ao processar cores reais:', error);
-          }
-        }
-
-        // Adicionar novo post
-        const updatedPosts = [...generatedPosts, newPost];
-        setGeneratedPosts(updatedPosts);
-
-        // Atualizar localStorage
-        localStorage.setItem('kissa-posts', JSON.stringify(updatedPosts));
-
-        toast.success(`Post "${result.post.itemName}" gerado com sucesso pela IA! ✨`);
-      } else {
-        toast.error("Falha ao gerar post. Tente novamente.");
-      }
-    } catch (error) {
-      console.error("Erro ao gerar post:", error);
-      toast.error("Erro ao gerar post. Tente novamente.");
-    } finally {
-      // Desativar loading
-      setGeneratingPost(null);
-    }
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
@@ -378,26 +291,17 @@ export default function InventoryPage() {
                     : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                     }`}
                 >
-                  Itens do Inventário ({inventoryItems.length})
-                </button>
-                <button
-                  onClick={() => setActiveTab("posts")}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === "posts"
-                    ? "border-blue-500 text-blue-600"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                    }`}
-                >
-                  Posts Gerados ({generatedPosts.length})
+                  Inventário Completo ({inventoryItems.length})
                 </button>
               </nav>
             </div>
 
             <div className="p-6">
-              {/* Tab: Itens do Inventário */}
+              {/* Tab: Inventário Completo */}
               {activeTab === "items" && (
                 <div className="space-y-4">
                   <h2 className="text-2xl font-semibold text-gray-900 mb-4">
-                    Itens do Inventário
+                    Inventário Completo
                   </h2>
 
                   {filteredItems.length === 0 ? (
@@ -411,220 +315,165 @@ export default function InventoryPage() {
                       </p>
                     </div>
                   ) : (
-                    <div className="grid gap-4">
-                      {filteredItems.map((item: InventoryItem) => (
-                        <div key={item.id} className="bg-gray-50 rounded-lg p-6 border border-gray-200">
-                          <div className="flex flex-col lg:flex-row gap-6">
-                            {/* Imagem */}
-                            <div className="lg:w-48 lg:h-48 flex-shrink-0">
-                              <img
-                                src={item.imageUrl}
-                                alt="Item do inventário"
-                                className="w-full h-full object-cover rounded-lg"
-                                onError={(e) => {
-                                  e.currentTarget.src = "https://via.placeholder.com/200x200?text=Imagem+Indisponível";
-                                }}
-                              />
+                    <div className="grid gap-6">
+                      {filteredItems.map((item: InventoryItem) => {
+                        // Buscar o post associado a este item
+                        const associatedPost = generatedPosts.find(post => post.itemId === item.id);
+
+                        return (
+                          <div key={item.id} className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+                            {/* Header do Item */}
+                            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 border-b border-gray-200">
+                              <div className="flex flex-col lg:flex-row gap-6">
+                                {/* Imagem */}
+                                <div className="lg:w-48 lg:h-48 flex-shrink-0">
+                                  <img
+                                    src={item.imageUrl}
+                                    alt="Item do inventário"
+                                    className="w-full h-full object-cover rounded-lg shadow-md"
+                                    onError={(e) => {
+                                      e.currentTarget.src = "https://via.placeholder.com/200x200?text=Imagem+Indisponível";
+                                    }}
+                                  />
+                                </div>
+
+                                {/* Informações do Item */}
+                                <div className="flex-1 space-y-4">
+                                  <div className="flex justify-between items-start">
+                                    <div>
+                                      <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                                        {getItemName(item.id) || item.optionalInfo || `Peça ${item.id}`}
+                                      </h3>
+                                      <div className="flex items-center gap-2 text-sm text-gray-500">
+                                        <span>ID: #{item.id}</span>
+                                        <span>•</span>
+                                        <span>Criado em {new Date(item.createdAt).toLocaleDateString('pt-BR')}</span>
+                                      </div>
+                                    </div>
+                                    <div className="flex gap-2">
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="text-red-600 hover:text-red-700"
+                                        onClick={() => {
+                                          if (confirm(`Tem certeza que deseja excluir "${getItemName(item.id) || item.optionalInfo || `Peça ${item.id}`}"?`)) {
+                                            handleDeleteItem(item.id);
+                                          }
+                                        }}
+                                      >
+                                        <Trash2 className="w-4 h-4 mr-2" />
+                                        Excluir
+                                      </Button>
+                                    </div>
+                                  </div>
+
+                                  {/* Tags */}
+                                  <div>
+                                    <h4 className="font-medium text-gray-700 mb-2">Tags:</h4>
+                                    <div className="flex flex-wrap gap-2">
+                                      {parseJsonField(item.deepTaggingResult?.tags).map((tag: string, index: number) => (
+                                        <span key={index} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
+                                          {tag}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </div>
+
+                                  {/* Cores */}
+                                  <div>
+                                    <h4 className="font-medium text-gray-700 mb-2">Cores:</h4>
+                                    <div className="text-sm text-gray-600">
+                                      {(() => {
+                                        try {
+                                          const colors = parseJsonField(item.deepTaggingResult?.colors);
+                                          if (colors && colors.length > 0) {
+                                            return colors.map((color: any) => color.name || color.color || color).join(', ');
+                                          }
+                                          return 'Nenhuma cor detectada';
+                                        } catch (error) {
+                                          return 'Erro ao processar cores';
+                                        }
+                                      })()}
+                                    </div>
+                                  </div>
+
+                                  {/* Informações adicionais */}
+                                  {item.optionalInfo && (
+                                    <div>
+                                      <h4 className="font-medium text-gray-700 mb-2">Informações:</h4>
+                                      <p className="text-gray-600">{item.optionalInfo}</p>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
                             </div>
 
-                            {/* Informações */}
-                            <div className="flex-1 space-y-4">
-                              <div className="flex justify-between items-start">
-                                <div>
-                                  <h3 className="text-lg font-semibold text-gray-900">
-                                    {getItemName(item.id) || item.optionalInfo || `Peça ${item.id}`}
-                                  </h3>
-                                  <div className="flex items-center gap-2 text-sm text-gray-500">
-                                    <span>ID: #{item.id}</span>
-                                    <span>•</span>
-                                    <span>Criado em {new Date(item.createdAt).toLocaleDateString('pt-BR')}</span>
+                            {/* Post Associado */}
+                            {associatedPost ? (
+                              <div className="p-6 bg-gray-50">
+                                <div className="flex items-center justify-between mb-4">
+                                  <h4 className="text-lg font-semibold text-gray-900 flex items-center">
+                                    <Smartphone className="w-5 h-5 mr-2 text-purple-600" />
+                                    Post do Instagram
+                                  </h4>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleCopyPost(associatedPost)}
+                                    className="text-green-600 hover:text-green-700"
+                                  >
+                                    <Copy className="w-4 h-4 mr-2" />
+                                    Copiar Post
+                                  </Button>
+                                </div>
+
+                                <div className="grid md:grid-cols-2 gap-6">
+                                  {/* Descrição e Preço */}
+                                  <div className="space-y-4">
+                                    <div>
+                                      <h5 className="font-medium text-gray-700 mb-2">Descrição:</h5>
+                                      <p className="text-gray-600 bg-white p-3 rounded border">{associatedPost.description}</p>
+                                    </div>
+                                    <div>
+                                      <h5 className="font-medium text-gray-700 mb-2">Preço:</h5>
+                                      <p className="text-2xl font-bold text-green-600">{associatedPost.price}</p>
+                                    </div>
+                                  </div>
+
+                                  {/* Paleta de Cores */}
+                                  <div>
+                                    <h5 className="font-medium text-gray-700 mb-2">Paleta de Cores:</h5>
+                                    <div className="text-sm text-gray-600">
+                                      {(() => {
+                                        try {
+                                          if (associatedPost.realColors && associatedPost.realColors.length > 0) {
+                                            // Cores reais com hexadecimais
+                                            return associatedPost.realColors.map((color: any) => color.name || color).join(', ');
+                                          } else {
+                                            // Fallback para colorPalette como texto
+                                            return associatedPost.colorPalette.split('\n').join(', ');
+                                          }
+                                        } catch (error) {
+                                          return 'Erro ao processar cores';
+                                        }
+                                      })()}
+                                    </div>
                                   </div>
                                 </div>
-                                <div className="flex gap-2">
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="text-red-600 hover:text-red-700"
-                                    onClick={() => {
-                                      if (confirm(`Tem certeza que deseja excluir "${getItemName(item.id) || item.optionalInfo || `Peça ${item.id}`}"?`)) {
-                                        handleDeleteItem(item.id);
-                                      }
-                                    }}
-                                  >
-                                    <Trash2 className="w-4 h-4 mr-2" />
-                                    Excluir
-                                  </Button>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="bg-gradient-to-r from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                                    onClick={() => handleGeneratePost(item)}
-                                    disabled={generatingPost === item.id}
-                                  >
-                                    {generatingPost === item.id ? (
-                                      <>
-                                        <div className="w-4 h-4 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                        Gerando...
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Star className="w-4 h-4 mr-2" />
-                                        Gerar Post
-                                      </>
-                                    )}
-                                  </Button>
+                              </div>
+                            ) : (
+                              <div className="p-6 bg-yellow-50 border-t border-yellow-200">
+                                <div className="text-center">
+                                  <Smartphone className="w-8 h-8 text-yellow-600 mx-auto mb-2" />
+                                  <p className="text-yellow-800 text-sm">
+                                    Nenhum post associado a este item.
+                                  </p>
                                 </div>
                               </div>
-
-                              {/* Tags */}
-                              <div>
-                                <h4 className="font-medium text-gray-700 mb-2">Tags:</h4>
-                                <div className="flex flex-wrap gap-2">
-                                  {parseJsonField(item.deepTaggingResult?.tags).map((tag: string, index: number) => (
-                                    <span key={index} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
-                                      {tag}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-
-                              {/* Cores */}
-                              <div>
-                                <h4 className="font-medium text-gray-700 mb-2">Cores:</h4>
-                                <div className="flex gap-2">
-                                  {parseJsonField(item.deepTaggingResult?.colors).map((color: any, index: number) => (
-                                    <div key={index} className="flex items-center gap-2">
-                                      <div
-                                        className="w-4 h-4 rounded border border-gray-300"
-                                        style={{
-                                          backgroundColor: color.hex_code ||
-                                            (color.hex ? color.hex : '#cccccc') ||
-                                            (color.rgb ? `rgb(${color.rgb})` : '#cccccc')
-                                        }}
-                                      />
-                                      <span className="text-sm text-gray-600">
-                                        {color.name || color.color || color}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-
-                              {/* Informações adicionais */}
-                              {item.optionalInfo && (
-                                <div>
-                                  <h4 className="font-medium text-gray-700 mb-2">Informações:</h4>
-                                  <p className="text-gray-600">{item.optionalInfo}</p>
-                                </div>
-                              )}
-                            </div>
+                            )}
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Tab: Posts Gerados */}
-              {activeTab === "posts" && (
-                <div className="space-y-4">
-                  <h2 className="text-2xl font-semibold text-gray-900 mb-4">
-                    Posts Gerados
-                  </h2>
-
-                  {filteredPosts.length === 0 ? (
-                    <div className="text-center py-12">
-                      <Database className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                      <p className="text-gray-500">
-                        {generatedPosts.length === 0
-                          ? "Nenhum post gerado ainda. Use o Gestor de Inventário para criar posts!"
-                          : "Nenhum post encontrado com essa busca."
-                        }
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="grid gap-4">
-                      {filteredPosts.map((post: GeneratedPost) => (
-                        <div key={post.id} className="bg-gray-50 rounded-lg p-6 border border-gray-200">
-                          <div className="flex justify-between items-start mb-4">
-                            <div>
-                              <h3 className="text-xl font-bold text-gray-900">
-                                {post.itemName}
-                              </h3>
-                              <p className="text-sm text-gray-500">
-                                Post #{post.id} - Criado em {new Date(post.createdAt).toLocaleDateString('pt-BR')}
-                              </p>
-                            </div>
-                            <div className="flex gap-2">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="text-red-600 hover:text-red-700"
-                                onClick={() => {
-                                  if (confirm(`Tem certeza que deseja excluir o post "${post.itemName}"?`)) {
-                                    handleDeletePost(post.id);
-                                  }
-                                }}
-                              >
-                                <Trash2 className="w-4 h-4 mr-2" />
-                                Excluir
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleCopyPost(post)}
-                                className="text-green-600 hover:text-green-700"
-                              >
-                                <Copy className="w-4 h-4 mr-2" />
-                                Copiar
-                              </Button>
-                            </div>
-                          </div>
-
-                          <div className="grid md:grid-cols-2 gap-6">
-                            {/* Descrição e Preço */}
-                            <div className="space-y-4">
-                              <div>
-                                <h4 className="font-medium text-gray-700 mb-2">Descrição:</h4>
-                                <p className="text-gray-600">{post.description}</p>
-                              </div>
-                              <div>
-                                <h4 className="font-medium text-gray-700 mb-2">Preço:</h4>
-                                <p className="text-2xl font-bold text-green-600">{post.price}</p>
-                              </div>
-                            </div>
-
-                            {/* Paleta de Cores */}
-                            <div>
-                              <h4 className="font-medium text-gray-700 mb-2">Paleta de Cores:</h4>
-                              <div className="space-y-2">
-                                {/* Usar cores reais se disponíveis, senão usar colorPalette */}
-                                {post.realColors && post.realColors.length > 0 ? (
-                                  // Cores reais com hexadecimais
-                                  post.realColors.map((color: any, index: number) => (
-                                    <div key={index} className="flex items-center gap-2">
-                                      <div
-                                        className="w-4 h-4 rounded border border-gray-300"
-                                        style={{ backgroundColor: color.hex_code || '#cccccc' }}
-                                      />
-                                      <span className="text-sm text-gray-600">{color.name || color}</span>
-                                    </div>
-                                  ))
-                                ) : (
-                                  // Fallback para colorPalette como texto
-                                  post.colorPalette.split('\n').map((color: string, index: number) => (
-                                    <div key={index} className="flex items-center gap-2">
-                                      <div className="w-4 h-4 bg-gray-200 rounded border border-gray-300" />
-                                      <span className="text-sm text-gray-600">{color}</span>
-                                    </div>
-                                  ))
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
