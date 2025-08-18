@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Database, Search, Eye, Trash2, Edit, Plus, RefreshCw, Star } from "lucide-react";
+import { Database, Search, Eye, Trash2, Edit, Plus, RefreshCw, Star, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { Navbar } from "@/components/navbar";
@@ -34,6 +34,7 @@ interface GeneratedPost {
   colorPalette: string;
   createdAt: string;
   userId: string;
+  realColors?: any[]; // Cores reais com hexadecimais
 }
 
 export default function InventoryPage() {
@@ -195,6 +196,36 @@ export default function InventoryPage() {
     }
   };
 
+  // Função para copiar post para área de transferência
+  const handleCopyPost = async (post: GeneratedPost) => {
+    try {
+      // Formatar o post para cópia
+      const postText = `${post.itemName}\n\n${post.description}\n\nPreço: ${post.price}\n\nPaleta de Cores:\n${post.colorPalette}`;
+
+      // Copiar para área de transferência
+      await navigator.clipboard.writeText(postText);
+
+      toast.success("Post copiado para área de transferência! 📋");
+    } catch (error) {
+      console.error("Erro ao copiar post:", error);
+
+      // Fallback para navegadores mais antigos
+      try {
+        const textArea = document.createElement('textarea');
+        textArea.value = `${post.itemName}\n\n${post.description}\n\nPreço: ${post.price}\n\nPaleta de Cores:\n${post.colorPalette}`;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+
+        toast.success("Post copiado para área de transferência! 📋");
+      } catch (fallbackError) {
+        console.error("Erro no fallback:", fallbackError);
+        toast.error("Erro ao copiar post. Tente novamente.");
+      }
+    }
+  };
+
   // Função para gerar post usando a tool existente
   const handleGeneratePost = async (item: InventoryItem) => {
     try {
@@ -242,6 +273,20 @@ export default function InventoryPage() {
           createdAt: new Date().toISOString(),
           userId: 'local-user'
         };
+
+        // Adicionar as cores reais do deepTaggingResult ao post
+        if (item.deepTaggingResult?.colors) {
+          try {
+            const colors = Array.isArray(item.deepTaggingResult.colors)
+              ? item.deepTaggingResult.colors
+              : JSON.parse(item.deepTaggingResult.colors || '[]');
+
+            // Adicionar as cores reais ao post para exibição
+            (newPost as any).realColors = colors;
+          } catch (error) {
+            console.warn('Erro ao processar cores reais:', error);
+          }
+        }
 
         // Adicionar novo post
         const updatedPosts = [...generatedPosts, newPost];
@@ -451,9 +496,15 @@ export default function InventoryPage() {
                                     <div key={index} className="flex items-center gap-2">
                                       <div
                                         className="w-4 h-4 rounded border border-gray-300"
-                                        style={{ backgroundColor: color.hex_code }}
+                                        style={{
+                                          backgroundColor: color.hex_code ||
+                                            (color.hex ? color.hex : '#cccccc') ||
+                                            (color.rgb ? `rgb(${color.rgb})` : '#cccccc')
+                                        }}
                                       />
-                                      <span className="text-sm text-gray-600">{color.name}</span>
+                                      <span className="text-sm text-gray-600">
+                                        {color.name || color.color || color}
+                                      </span>
                                     </div>
                                   ))}
                                 </div>
@@ -519,6 +570,15 @@ export default function InventoryPage() {
                                 <Trash2 className="w-4 h-4 mr-2" />
                                 Excluir
                               </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleCopyPost(post)}
+                                className="text-green-600 hover:text-green-700"
+                              >
+                                <Copy className="w-4 h-4 mr-2" />
+                                Copiar
+                              </Button>
                             </div>
                           </div>
 
@@ -539,12 +599,27 @@ export default function InventoryPage() {
                             <div>
                               <h4 className="font-medium text-gray-700 mb-2">Paleta de Cores:</h4>
                               <div className="space-y-2">
-                                {post.colorPalette.split('\n').map((color: string, index: number) => (
-                                  <div key={index} className="flex items-center gap-2">
-                                    <div className="w-4 h-4 bg-gray-200 rounded border border-gray-300" />
-                                    <span className="text-gray-600">{color}</span>
-                                  </div>
-                                ))}
+                                {/* Usar cores reais se disponíveis, senão usar colorPalette */}
+                                {post.realColors && post.realColors.length > 0 ? (
+                                  // Cores reais com hexadecimais
+                                  post.realColors.map((color: any, index: number) => (
+                                    <div key={index} className="flex items-center gap-2">
+                                      <div
+                                        className="w-4 h-4 rounded border border-gray-300"
+                                        style={{ backgroundColor: color.hex_code || '#cccccc' }}
+                                      />
+                                      <span className="text-sm text-gray-600">{color.name || color}</span>
+                                    </div>
+                                  ))
+                                ) : (
+                                  // Fallback para colorPalette como texto
+                                  post.colorPalette.split('\n').map((color: string, index: number) => (
+                                    <div key={index} className="flex items-center gap-2">
+                                      <div className="w-4 h-4 bg-gray-200 rounded border border-gray-300" />
+                                      <span className="text-sm text-gray-600">{color}</span>
+                                    </div>
+                                  ))
+                                )}
                               </div>
                             </div>
                           </div>

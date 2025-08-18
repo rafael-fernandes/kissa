@@ -74,6 +74,8 @@ export function InventoryManager() {
     try {
       // Salvar dados localmente
       console.log("Salvando dados...");
+      console.log("DeepTaggingResult completo:", deepTaggingResult);
+      console.log("Cores detectadas:", deepTaggingResult?.colors);
 
       // Salvar item no inventário
       const inventoryItem = {
@@ -298,9 +300,15 @@ export function InventoryManager() {
                   <div key={index} className="flex items-center space-x-2">
                     <div
                       className="w-4 h-4 rounded border border-gray-300"
-                      style={{ backgroundColor: color.hex_code }}
+                      style={{
+                        backgroundColor: color.hex_code ||
+                          (color.hex ? color.hex : '#cccccc') ||
+                          (color.rgb ? `rgb(${color.rgb})` : '#cccccc')
+                      }}
                     />
-                    <span className="text-sm text-purple-800">{color.name}</span>
+                    <span className="text-sm text-purple-800">
+                      {color.name || color.color || color}
+                    </span>
                   </div>
                 ))}
               </div>
