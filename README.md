@@ -86,10 +86,14 @@ npm run deploy
 
 Utilize as URLs de teste:
 
-* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/shortinho.png
+* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/vestido-pepsi.png
+* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/blusinha-florida.png
+* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/blazer-zara.png
 * https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/blusinha-colorida.png
 * https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/blusinha-pb.png
-* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/vestido-pepsi.png
+* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/shortinho.png
+* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/jaqueta-amarela.png
+* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/regata.png
 
 ### **2. Análise Inteligente**
 - **Deep Tagging**: Identifica cores, categorias e características
