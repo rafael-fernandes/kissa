@@ -379,24 +379,6 @@ export default function InventoryPage() {
                                     </div>
                                   </div>
 
-                                  {/* Cores */}
-                                  <div>
-                                    <h4 className="font-medium text-gray-700 mb-2">Cores:</h4>
-                                    <div className="text-sm text-gray-600">
-                                      {(() => {
-                                        try {
-                                          const colors = parseJsonField(item.deepTaggingResult?.colors);
-                                          if (colors && colors.length > 0) {
-                                            return colors.map((color: any) => color.name || color.color || color).join(', ');
-                                          }
-                                          return 'Nenhuma cor detectada';
-                                        } catch (error) {
-                                          return 'Erro ao processar cores';
-                                        }
-                                      })()}
-                                    </div>
-                                  </div>
-
                                   {/* Informações adicionais */}
                                   {item.optionalInfo && (
                                     <div>
