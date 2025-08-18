@@ -17,8 +17,9 @@ interface InventoryItem {
   createdAt: string;
   userId: string;
   deepTaggingResult?: {
-    tags: string;
-    colors: string;
+    tags: string | string[];
+    colors: string | any[];
+    items: string | any[];
   };
 }
 
@@ -60,17 +61,72 @@ export default function InventoryPage() {
     loadDataFromLocalStorage();
   }, []);
 
-  const filteredItems = inventoryItems.filter((item: InventoryItem) =>
-    item.optionalInfo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    JSON.parse(item.deepTaggingResult?.tags || "[]").some((tag: string) =>
-      tag.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-  );
+  const filteredItems = inventoryItems.filter((item: InventoryItem) => {
+    const searchLower = searchTerm.toLowerCase();
 
-  const filteredPosts = generatedPosts.filter((post: GeneratedPost) =>
-    post.itemName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    post.description.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+    // Buscar no optionalInfo
+    if (item.optionalInfo?.toLowerCase().includes(searchLower)) {
+      return true;
+    }
+
+    // Buscar nas tags do deepTaggingResult
+    try {
+      if (item.deepTaggingResult?.tags) {
+        const tags = Array.isArray(item.deepTaggingResult.tags)
+          ? item.deepTaggingResult.tags
+          : JSON.parse(item.deepTaggingResult.tags || '[]');
+
+        if (tags.some((tag: string) => tag.toLowerCase().includes(searchLower))) {
+          return true;
+        }
+      }
+    } catch (error) {
+      console.warn('Erro ao processar tags:', error);
+    }
+
+    // Buscar nas cores
+    try {
+      if (item.deepTaggingResult?.colors) {
+        const colors = Array.isArray(item.deepTaggingResult.colors)
+          ? item.deepTaggingResult.colors
+          : JSON.parse(item.deepTaggingResult.colors || '[]');
+
+        if (colors.some((color: any) => color.name?.toLowerCase().includes(searchLower))) {
+          return true;
+        }
+      }
+    } catch (error) {
+      console.warn('Erro ao processar cores:', error);
+    }
+
+    // Buscar nos items
+    try {
+      if (item.deepTaggingResult?.items) {
+        const items = Array.isArray(item.deepTaggingResult.items)
+          ? item.deepTaggingResult.items
+          : JSON.parse(item.deepTaggingResult.items || '[]');
+
+        if (items.some((itemData: any) => itemData.name?.toLowerCase().includes(searchLower))) {
+          return true;
+        }
+      }
+    } catch (error) {
+      console.warn('Erro ao processar items:', error);
+    }
+
+    return false;
+  });
+
+  const filteredPosts = generatedPosts.filter((post: GeneratedPost) => {
+    const searchLower = searchTerm.toLowerCase();
+
+    return (
+      post.itemName.toLowerCase().includes(searchLower) ||
+      post.description.toLowerCase().includes(searchLower) ||
+      post.price.toLowerCase().includes(searchLower) ||
+      post.colorPalette.toLowerCase().includes(searchLower)
+    );
+  });
 
   const parseJsonField = (field: any) => {
     try {
@@ -86,6 +142,12 @@ export default function InventoryPage() {
   const handleRefresh = () => {
     loadDataFromLocalStorage();
     toast.success("Dados atualizados!");
+  };
+
+  // Função para encontrar o nome do post gerado para um item
+  const getItemName = (itemId: number) => {
+    const post = generatedPosts.find(post => post.itemId === itemId);
+    return post?.itemName || null;
   };
 
   if (loading) {
@@ -212,21 +274,15 @@ export default function InventoryPage() {
                               <div className="flex justify-between items-start">
                                 <div>
                                   <h3 className="text-lg font-semibold text-gray-900">
-                                    Item #{item.id}
+                                    {getItemName(item.id) || item.optionalInfo || `Peça ${item.id}`}
                                   </h3>
-                                  <p className="text-sm text-gray-500">
-                                    Criado em {new Date(item.createdAt).toLocaleDateString('pt-BR')}
-                                  </p>
+                                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                                    <span>ID: #{item.id}</span>
+                                    <span>•</span>
+                                    <span>Criado em {new Date(item.createdAt).toLocaleDateString('pt-BR')}</span>
+                                  </div>
                                 </div>
                                 <div className="flex gap-2">
-                                  <Button variant="outline" size="sm">
-                                    <Eye className="w-4 h-4 mr-2" />
-                                    Ver
-                                  </Button>
-                                  <Button variant="outline" size="sm">
-                                    <Edit className="w-4 h-4 mr-2" />
-                                    Editar
-                                  </Button>
                                   <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
                                     <Trash2 className="w-4 h-4 mr-2" />
                                     Excluir
