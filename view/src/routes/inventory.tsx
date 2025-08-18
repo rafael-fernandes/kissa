@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Database, Search, Eye, Trash2, Edit, Plus, RefreshCw } from "lucide-react";
+import { Database, Search, Eye, Trash2, Edit, Plus, RefreshCw, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { Navbar } from "@/components/navbar";
+import { useGenerateInstagramPost } from "@/lib/hooks";
 
 interface InventoryItem {
   id: number;
@@ -20,6 +21,7 @@ interface InventoryItem {
     tags: string | string[];
     colors: string | any[];
     items: string | any[];
+    labels: string | any[];
   };
 }
 
@@ -40,6 +42,10 @@ export default function InventoryPage() {
   const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
   const [generatedPosts, setGeneratedPosts] = useState<GeneratedPost[]>([]);
   const [loading, setLoading] = useState(false);
+  const [generatingPost, setGeneratingPost] = useState<number | null>(null); // ID do item sendo processado
+
+  // Hook para gerar posts do Instagram
+  const generatePost = useGenerateInstagramPost();
 
   // Carregar dados do localStorage
   const loadDataFromLocalStorage = () => {
@@ -189,6 +195,74 @@ export default function InventoryPage() {
     }
   };
 
+  // Função para gerar post usando a tool existente
+  const handleGeneratePost = async (item: InventoryItem) => {
+    try {
+      // Verificar se já existe um post para este item
+      const existingPost = generatedPosts.find(post => post.itemId === item.id);
+      if (existingPost) {
+        toast.error("Já existe um post para este item!");
+        return;
+      }
+
+      // Ativar loading para este item específico
+      setGeneratingPost(item.id);
+
+      // Mostrar notificação de início
+      toast.info(`Gerando post para "${getItemName(item.id) || item.optionalInfo || `Peça ${item.id}`}"...`, {
+        duration: 3000,
+      });
+
+      // Preparar dados para a tool de geração
+      const deepTaggingData = {
+        tags: item.deepTaggingResult?.tags || [],
+        colors: item.deepTaggingResult?.colors || [],
+        items: item.deepTaggingResult?.items || [],
+        labels: item.deepTaggingResult?.labels || []
+      };
+
+      // Chamar a tool real de geração de posts
+      const result = await generatePost.mutateAsync({
+        imageUrl: item.imageUrl,
+        deepTaggingResult: deepTaggingData,
+        optionalInfo: item.optionalInfo || ""
+      });
+
+      if (result.post) {
+        // Criar novo post com os dados gerados pela IA
+        const newPostId = Math.max(...generatedPosts.map(p => p.id), 0) + 1;
+
+        const newPost: GeneratedPost = {
+          id: newPostId,
+          itemId: item.id,
+          itemName: result.post.itemName,
+          description: result.post.description,
+          price: result.post.price,
+          colorPalette: result.post.colorPalette,
+          createdAt: new Date().toISOString(),
+          userId: 'local-user'
+        };
+
+        // Adicionar novo post
+        const updatedPosts = [...generatedPosts, newPost];
+        setGeneratedPosts(updatedPosts);
+
+        // Atualizar localStorage
+        localStorage.setItem('kissa-posts', JSON.stringify(updatedPosts));
+
+        toast.success(`Post "${result.post.itemName}" gerado com sucesso pela IA! ✨`);
+      } else {
+        toast.error("Falha ao gerar post. Tente novamente.");
+      }
+    } catch (error) {
+      console.error("Erro ao gerar post:", error);
+      toast.error("Erro ao gerar post. Tente novamente.");
+    } finally {
+      // Desativar loading
+      setGeneratingPost(null);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
@@ -334,6 +408,25 @@ export default function InventoryPage() {
                                   >
                                     <Trash2 className="w-4 h-4 mr-2" />
                                     Excluir
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="bg-gradient-to-r from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                                    onClick={() => handleGeneratePost(item)}
+                                    disabled={generatingPost === item.id}
+                                  >
+                                    {generatingPost === item.id ? (
+                                      <>
+                                        <div className="w-4 h-4 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                        Gerando...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Star className="w-4 h-4 mr-2" />
+                                        Gerar Post
+                                      </>
+                                    )}
                                   </Button>
                                 </div>
                               </div>
