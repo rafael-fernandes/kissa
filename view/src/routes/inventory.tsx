@@ -172,6 +172,23 @@ export default function InventoryPage() {
     }
   };
 
+  // Função para remover post gerado
+  const handleDeletePost = (postId: number) => {
+    try {
+      // Remover post
+      const updatedPosts = generatedPosts.filter(post => post.id !== postId);
+      setGeneratedPosts(updatedPosts);
+
+      // Atualizar localStorage
+      localStorage.setItem('kissa-posts', JSON.stringify(updatedPosts));
+
+      toast.success("Post removido com sucesso!");
+    } catch (error) {
+      console.error("Erro ao remover post:", error);
+      toast.error("Erro ao remover post. Tente novamente.");
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
@@ -396,15 +413,16 @@ export default function InventoryPage() {
                               </p>
                             </div>
                             <div className="flex gap-2">
-                              <Button variant="outline" size="sm">
-                                <Eye className="w-4 h-4 mr-2" />
-                                Ver
-                              </Button>
-                              <Button variant="outline" size="sm">
-                                <Edit className="w-4 h-4 mr-2" />
-                                Editar
-                              </Button>
-                              <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-red-600 hover:text-red-700"
+                                onClick={() => {
+                                  if (confirm(`Tem certeza que deseja excluir o post "${post.itemName}"?`)) {
+                                    handleDeletePost(post.id);
+                                  }
+                                }}
+                              >
                                 <Trash2 className="w-4 h-4 mr-2" />
                                 Excluir
                               </Button>
