@@ -12,9 +12,9 @@ export function Navbar() {
         <div className="flex justify-between items-center h-16">
           {/* Logo e Nome da Marca */}
           <div className="flex items-center">
-            <Link to="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-                <Database className="w-5 h-5 text-white" />
+            <Link to="/" className="flex items-center space-x-3">
+              <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-lg">K</span>
               </div>
               <span className="text-xl font-bold text-gray-900">Kissa</span>
             </Link>
@@ -33,14 +33,7 @@ export function Navbar() {
               className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
             >
               <Database className="w-4 h-4 mr-1" />
-              Gestor
-            </Link>
-            <Link
-              to="/inventory"
-              className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
-            >
-              <Database className="w-4 h-4 mr-1" />
-              Ver Inventário
+              Inventário
             </Link>
             <Link
               to="/instagram-generator"
@@ -49,9 +42,6 @@ export function Navbar() {
               <Smartphone className="w-4 h-4 mr-1" />
               Gerador de Posts
             </Link>
-            <span className="text-gray-400 text-sm px-3 py-2">
-              Mais ferramentas em breve
-            </span>
           </div>
 
           {/* User Section */}
@@ -90,15 +80,7 @@ export function Navbar() {
               onClick={() => setIsMobileMenuOpen(false)}
             >
               <Database className="w-4 h-4 mr-2" />
-              Gestor
-            </Link>
-            <Link
-              to="/inventory"
-              className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium flex items-center"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <Database className="w-4 h-4 mr-2" />
-              Ver Inventário
+              Inventário
             </Link>
             <Link
               to="/instagram-generator"
@@ -108,9 +90,6 @@ export function Navbar() {
               <Smartphone className="w-4 h-4 mr-2" />
               Gerador de Posts
             </Link>
-            <div className="text-gray-400 text-sm px-3 py-2">
-              Mais ferramentas em breve
-            </div>
           </div>
         </div>
       )}

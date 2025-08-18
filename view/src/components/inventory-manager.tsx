@@ -14,6 +14,7 @@ import {
   Eye,
   Plus
 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
 export function InventoryManager() {
   const [imageUrl, setImageUrl] = useState("");
@@ -141,6 +142,27 @@ export function InventoryManager() {
           Adicione peças ao seu catálogo com análise automática de IA,
           salvamento automático e geração de posts para Instagram.
         </p>
+      </div>
+
+      {/* Referência para Visualizar Inventário */}
+      <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 rounded-xl p-6 border border-blue-200">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="text-center md:text-left">
+            <h3 className="text-lg font-semibold text-blue-900 mb-2">
+              📋 Já tem peças no seu inventário?
+            </h3>
+            <p className="text-blue-700 text-sm">
+              Visualize todas as peças analisadas, posts gerados e gerencie seu catálogo completo.
+            </p>
+          </div>
+          <Link
+            to="/inventory"
+            className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors shadow-sm hover:shadow-md"
+          >
+            <Eye className="w-4 h-4 mr-2" />
+            Ver Inventário
+          </Link>
+        </div>
       </div>
 
       {/* Progress Steps */}

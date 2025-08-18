@@ -108,7 +108,7 @@ export default function InventoryPage() {
       <div className="pt-16 pb-8">
         <div className="max-w-7xl mx-auto p-6">
           {/* Header */}
-          <div className="text-center">
+          <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-gray-900 mb-4 flex items-center justify-center">
               <Database className="w-10 h-10 mr-3 text-blue-600" />
               Inventário Kissa
@@ -119,7 +119,7 @@ export default function InventoryPage() {
           </div>
 
           {/* Search and Filters */}
-          <div className="bg-white rounded-xl p-6 shadow-lg border border-gray-200">
+          <div className="bg-white rounded-xl p-6 shadow-lg border border-gray-200 mb-8">
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1">
                 <div className="relative">
