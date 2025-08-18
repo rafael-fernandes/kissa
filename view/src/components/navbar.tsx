@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Menu, X, Database, Smartphone } from "lucide-react";
+import { Menu, X, Database } from "lucide-react";
 import { DecoButton } from "./deco-button";
 
 export function Navbar() {
@@ -34,13 +34,6 @@ export function Navbar() {
             >
               <Database className="w-4 h-4 mr-1" />
               Inventário
-            </Link>
-            <Link
-              to="/instagram-generator"
-              className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
-            >
-              <Smartphone className="w-4 h-4 mr-1" />
-              Gerador de Posts
             </Link>
           </div>
 
@@ -81,14 +74,6 @@ export function Navbar() {
             >
               <Database className="w-4 h-4 mr-2" />
               Inventário
-            </Link>
-            <Link
-              to="/instagram-generator"
-              className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium flex items-center"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <Smartphone className="w-4 h-4 mr-2" />
-              Gerador de Posts
             </Link>
           </div>
         </div>

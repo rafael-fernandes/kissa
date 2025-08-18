@@ -38,12 +38,6 @@ export function InventoryHeroSection() {
                 Começar Gestão
               </Button>
             </Link>
-            <Link to="/instagram-generator">
-              <Button size="lg" variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-50 px-8 py-4 text-lg">
-                <Smartphone className="w-5 h-5 mr-2" />
-                Gerador de Posts
-              </Button>
-            </Link>
           </div>
 
           {/* Key Statistics */}
@@ -101,8 +95,8 @@ export function InventoryHeroSection() {
                 Posts Automáticos
               </h3>
               <p className="text-gray-600">
-                Gere posts persuasivos para Instagram automaticamente, com descrições
-                otimizadas e precificação inteligente baseada em análise de mercado.
+                Posts para Instagram são gerados automaticamente durante o processo de gestão,
+                com descrições otimizadas e precificação inteligente.
               </p>
             </div>
 

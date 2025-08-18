@@ -8,7 +8,8 @@ import {
   MessageSquare,
   Settings,
   Zap,
-  TrendingUp
+  TrendingUp,
+  Cloud
 } from "lucide-react";
 
 interface InventoryTool {
@@ -26,22 +27,12 @@ const inventoryTools: InventoryTool[] = [
   {
     id: "inventory-manager",
     title: "Gestor de Inventário",
-    description: "Adicione peças ao catálogo com análise automática de IA. Salvamento automático e organização inteligente.",
+    description: "Upload de imagens, análise automática com IA e geração automática de posts para Instagram. Post é criado automaticamente durante o processo.",
     icon: <Database className="w-8 h-8" />,
     status: "available",
     href: "/inventory-manager",
     color: "text-blue-600",
     bgColor: "bg-blue-50 hover:bg-blue-100",
-  },
-  {
-    id: "instagram-generator",
-    title: "Gerador de Posts",
-    description: "Crie posts persuasivos para Instagram com IA. Análise de imagens e precificação inteligente.",
-    icon: <Smartphone className="w-8 h-8" />,
-    status: "available",
-    href: "/instagram-generator",
-    color: "text-purple-600",
-    bgColor: "bg-purple-50 hover:bg-purple-100",
   },
   {
     id: "reports-analytics",
@@ -55,8 +46,8 @@ const inventoryTools: InventoryTool[] = [
   {
     id: "data-sync",
     title: "Sincronização de Dados",
-    description: "Mantenha seu catálogo sempre atualizado com sincronização automática entre dispositivos.",
-    icon: <FileSpreadsheet className="w-8 h-8" />,
+    description: "Sincronização automática entre dispositivos e backup em nuvem para seus dados.",
+    icon: <Cloud className="w-8 h-8" />,
     status: "coming-soon",
     color: "text-orange-600",
     bgColor: "bg-orange-50",
@@ -118,8 +109,8 @@ export function InventoryToolsGrid() {
             <div
               key={tool.id}
               className={`relative group rounded-xl p-6 border-2 transition-all duration-300 ${tool.status === "available"
-                  ? `${tool.bgColor} border-transparent hover:shadow-lg hover:-translate-y-1 cursor-pointer`
-                  : "bg-white border-gray-200 cursor-not-allowed"
+                ? `${tool.bgColor} border-transparent hover:shadow-lg hover:-translate-y-1 cursor-pointer`
+                : "bg-white border-gray-200 cursor-not-allowed"
                 }`}
             >
               {/* Status Badge */}
