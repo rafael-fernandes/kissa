@@ -2,9 +2,15 @@ import React, { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X, Database } from "lucide-react";
 import { DecoButton } from "./deco-button";
+import { scrollToTop } from "../lib/utils";
 
 export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const handleLinkClick = () => {
+    scrollToTop();
+    setIsMobileMenuOpen(false);
+  };
 
   return (
     <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
@@ -12,7 +18,7 @@ export function Navbar() {
         <div className="flex justify-between items-center h-16">
           {/* Logo e Nome da Marca */}
           <div className="flex items-center">
-            <Link to="/" className="flex items-center space-x-3">
+            <Link to="/" className="flex items-center space-x-3" onClick={scrollToTop}>
               <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-lg">K</span>
               </div>
@@ -25,12 +31,14 @@ export function Navbar() {
             <Link
               to="/"
               className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+              onClick={scrollToTop}
             >
               Início
             </Link>
             <Link
               to="/inventory-manager"
               className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
+              onClick={scrollToTop}
             >
               <Database className="w-4 h-4 mr-1" />
               Inventário
@@ -63,14 +71,14 @@ export function Navbar() {
             <Link
               to="/"
               className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium"
-              onClick={() => setIsMobileMenuOpen(false)}
+              onClick={handleLinkClick}
             >
               Início
             </Link>
             <Link
               to="/inventory-manager"
               className="text-gray-700 hover:text-blue-600 block px-3 py-2 rounded-md text-base font-medium flex items-center"
-              onClick={() => setIsMobileMenuOpen(false)}
+              onClick={handleLinkClick}
             >
               <Database className="w-4 h-4 mr-2" />
               Inventário

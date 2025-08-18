@@ -1,14 +1,15 @@
 import React from "react";
 import { Link } from "@tanstack/react-router";
 import { Instagram, Mail, Heart } from "lucide-react";
+import { scrollToTop } from "../lib/utils";
 
 export function Footer() {
   return (
-    <footer className="bg-gray-900 text-white w-full">
+    <footer className="bg-gray-900 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* Brand */}
-          <div className="col-span-1 md:col-span-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {/* Brand Section */}
+          <div>
             <div className="flex items-center space-x-3 mb-4">
               <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-lg">K</span>
@@ -45,6 +46,7 @@ export function Footer() {
                 <Link
                   to="/inventory-manager"
                   className="text-gray-300 hover:text-white transition-colors"
+                  onClick={scrollToTop}
                 >
                   Gestor de Inventário
                 </Link>
@@ -53,6 +55,7 @@ export function Footer() {
                 <Link
                   to="/inventory"
                   className="text-gray-300 hover:text-white transition-colors"
+                  onClick={scrollToTop}
                 >
                   Visualizar Inventário
                 </Link>
@@ -74,6 +77,7 @@ export function Footer() {
                 <Link
                   to="/"
                   className="text-gray-300 hover:text-white transition-colors"
+                  onClick={scrollToTop}
                 >
                   Início
                 </Link>

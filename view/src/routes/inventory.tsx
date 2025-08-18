@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Database, Search, Eye, Trash2, Edit, Plus, RefreshCw, Star, Copy, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { Navbar } from "@/components/navbar";
+import { scrollToTop } from "../lib/utils";
 
 interface InventoryItem {
   id: number;
@@ -271,7 +272,7 @@ export default function InventoryPage() {
                   Atualizar
                 </Button>
                 <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white">
-                  <Link to="/inventory-manager">
+                  <Link to="/inventory-manager" onClick={scrollToTop}>
                     <Plus className="w-4 h-4 mr-2" />
                     Adicionar Nova Peça
                   </Link>

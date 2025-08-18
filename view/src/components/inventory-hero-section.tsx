@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "./ui/button";
+import { scrollToTop } from "../lib/utils";
 import {
   Database,
   BarChart3,
@@ -32,7 +33,7 @@ export function InventoryHeroSection() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-            <Link to="/inventory-manager">
+            <Link to="/inventory-manager" onClick={scrollToTop}>
               <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg">
                 <Database className="w-5 h-5 mr-2" />
                 Começar Gestão
@@ -76,12 +77,12 @@ export function InventoryHeroSection() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="bg-white rounded-xl p-6 shadow-lg border border-gray-100">
               <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4 mx-auto">
-                <Database className="w-6 h-6 text-blue-600" />
+                <Database className="w-6 h-6 text-blue-600 flex-shrink-0" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              <h3 className="text-xl font-semibold text-gray-900 mb-2 text-center">
                 Inventário Organizado
               </h3>
-              <p className="text-gray-600">
+              <p className="text-gray-600 text-center">
                 Mantenha seu catálogo sempre atualizado com análise automática de imagens e
                 organização inteligente por categorias, cores e tags.
               </p>
@@ -89,12 +90,12 @@ export function InventoryHeroSection() {
 
             <div className="bg-white rounded-xl p-6 shadow-lg border border-gray-100">
               <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4 mx-auto">
-                <Smartphone className="w-6 h-6 text-purple-600" />
+                <Smartphone className="w-6 h-6 text-purple-600 flex-shrink-0" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              <h3 className="text-xl font-semibold text-gray-900 mb-2 text-center">
                 Posts Automáticos
               </h3>
-              <p className="text-gray-600">
+              <p className="text-gray-600 text-center">
                 Posts para Instagram são gerados automaticamente durante o processo de gestão,
                 com descrições otimizadas e precificação inteligente.
               </p>
@@ -102,12 +103,12 @@ export function InventoryHeroSection() {
 
             <div className="bg-white rounded-xl p-6 shadow-lg border border-gray-100">
               <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4 mx-auto">
-                <TrendingUp className="w-6 h-6 text-green-600" />
+                <TrendingUp className="w-6 h-6 text-green-600 flex-shrink-0" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              <h3 className="text-xl font-semibold text-gray-900 mb-2 text-center">
                 Insights Valiosos
               </h3>
-              <p className="text-gray-600">
+              <p className="text-gray-600 text-center">
                 Acompanhe tendências, analise performance de vendas e tome decisões
                 baseadas em dados reais do seu inventário.
               </p>

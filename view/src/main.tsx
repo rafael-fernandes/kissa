@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "./components/ui/sonner";
 import { Footer } from "./components/footer";
+import { useScrollToTop } from "./hooks/useScrollToTop";
 import "./styles.css";
 
 // Import components directly
@@ -15,6 +16,8 @@ import InventoryPage from "./routes/inventory";
 
 // Layout wrapper component
 function LayoutWrapper() {
+  useScrollToTop();
+
   return (
     <div className="min-h-screen flex flex-col">
       <main className="flex-1 pb-8">

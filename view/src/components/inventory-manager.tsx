@@ -15,6 +15,7 @@ import {
   Plus
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { scrollToTop } from "../lib/utils";
 
 export function InventoryManager() {
   const [imageUrl, setImageUrl] = useState("");
@@ -159,6 +160,7 @@ export function InventoryManager() {
           </div>
           <Link
             to="/inventory"
+            onClick={scrollToTop}
             className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors shadow-sm hover:shadow-md"
           >
             <Eye className="w-4 h-4 mr-2" />
