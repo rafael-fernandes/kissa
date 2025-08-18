@@ -100,7 +100,7 @@ Utilize as URLs de teste:
 - **Precificação**: Sugere preço competitivo para o mercado
 - **Paleta**: Define cores predominantes para o post
 
-### **4. Salvamento e Métricas**
+### **4. Salvamento**
 - **Persistência**: Salva item e post no inventário
 
 ## 🛠️ Ferramentas Disponíveis
@@ -108,8 +108,8 @@ Utilize as URLs de teste:
 ### **✅ Implementadas**
 - **Gestor de Inventário**: Workflow completo de análise e geração
 - **Análise de Imagens**: Deep tagging com Lykdat API
-- **Gerador de Posts**: IA para criação de conteúdo Instagram
-- **Sistema de Busca**: Filtros avançados no inventário
+- **Gerador de Posts**: IA para criação de conteúdo do Instagram
+- **Sistema de Busca**: Busca no inventário
 
 ## 🔧 Tecnologias Utilizadas
 
