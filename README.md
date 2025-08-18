@@ -1,231 +1,167 @@
-# Kissa - Ferramentas Inteligentes para Brechó
+# 🛍️ Kissa - Gestão Inteligente de Inventário para Brechós
 
-## 🎯 Visão Geral
+## 📋 Descrição
 
-**Kissa** é uma plataforma completa de ferramentas inteligentes desenvolvida especificamente para brechós. Começamos com o **Gerador de Posts do Instagram** e expandiremos para incluir outras ferramentas essenciais que transformarão a forma como você gerencia e vende suas peças.
+**Kissa** é uma solução completa de gestão inteligente de inventário para brechós, desenvolvida como projeto do curso da Deco. A aplicação combina análise de imagens com IA e geração automática de posts para Instagram.
 
 ## ✨ Funcionalidades Principais
 
-### 🚀 **Disponível Agora**
-- **Gerador de Posts do Instagram**: Criação automática de posts persuasivos com IA
-- **Análise de Imagem**: Deep Tagging para identificação automática de características
-- **Precificação Inteligente**: Heurísticas baseadas em mercado real
-- **Interface Moderna**: Design responsivo e intuitivo
+### 🔍 **Análise Inteligente de Imagens**
+- **Deep Tagging**: Análise automática de peças usando Lykdat API
+- **Identificação de Cores**: Detecção automática de paletas de cores
+- **Categorização**: Classificação inteligente de itens por categoria
+- **Tags Automáticas**: Geração de tags relevantes para cada peça
 
-### 🔮 **Em Breve**
-- **Calculadora de Preços**: Precificação avançada com análise de mercado
-- **Analytics de Vendas**: Métricas de performance e engajamento
-- **Agendamento**: Programação automática de posts
-- **Templates Personalizáveis**: Diferentes estilos de post
+### 📱 **Geração Automática de Posts**
+- **Posts para Instagram**: Criação automática de descrições atrativas
+- **Precificação Inteligente**: Sugestão de preços baseada em análise de mercado
+- **Paletas de Cores**: Descrição detalhada das cores predominantes
+- **Copy Otimizado**: Textos persuasivos para aumentar vendas
 
-### 🔒 **Versões Futuras**
-- **Colaboração em Equipe**: Gestão de múltiplos vendedores
-- **Configurações Avançadas**: Integrações e personalizações
-- **API Pública**: Para desenvolvedores e integrações
+### 🗄️ **Gestão de Inventário**
+- **Upload de Imagens**: Interface intuitiva para adicionar novas peças
+- **Workflow Integrado**: Processo automatizado de análise → geração → salvamento
+- **Armazenamento Local**: Persistência de dados usando localStorage
+- **Busca e Filtros**: Sistema de busca avançado no inventário
 
 ## 🏗️ Arquitetura Técnica
 
-### Backend (Server)
-- **Deco MCP Server** com Cloudflare Workers
-- **AI Integration**: OpenAI GPT-4 via Deco AI Gateway
-- **Deep Tagging**: API Lykdat para análise de imagem
-- **Database**: SQLite com Drizzle ORM
+### **Backend (Deco MCP Server)**
+- **Runtime**: Cloudflare Workers + Deco Runtime
+- **Tools**: Sistema de ferramentas MCP para análise e geração
+- **AI Integration**: Integração com OpenAI via Deco AI Gateway
+- **API Externa**: Lykdat Deep Tagging API para análise de imagens
 
-### Frontend (View)
-- **React 18** com TypeScript
-- **TanStack Router** para navegação
-- **TanStack Query** para gerenciamento de estado
-- **Tailwind CSS** para estilização
-- **shadcn/ui** para componentes
+### **Frontend (React + TypeScript)**
+- **Framework**: React 18 com TypeScript
+- **Roteamento**: TanStack Router para navegação type-safe
+- **Estado**: TanStack Query para gerenciamento de estado do servidor
+- **UI**: Tailwind CSS + shadcn/ui para interface moderna
+- **RPC**: Comunicação tipada com o backend via Deco RPC
 
-## 🎨 Design System
-
-### Identidade Visual
-- **Logo**: "K" em gradiente roxo-rosa
-- **Cores**: Paleta roxa, rosa e azul
-- **Tipografia**: Fonte moderna e legível
-- **Layout**: Design limpo e profissional
-
-### Componentes
-- **Navbar**: Navegação principal com login discreto
-- **Hero Section**: Apresentação impactante da marca
-- **Tools Grid**: Grid de ferramentas com status visual
-- **Footer**: Informações da empresa e links úteis
+### **Integrações**
+- **Deco AI Gateway**: Acesso a modelos de IA sem configuração
+- **Lykdat API**: Análise profissional de imagens para moda
+- **OAuth**: Sistema de autenticação integrado com Deco
 
 ## 🚀 Como Usar
 
-### 1. **Acesso à Plataforma**
-- URL: `http://localhost:8787` (desenvolvimento)
-- Navegação intuitiva via navbar
-- Sistema de login discreto no canto superior direito
-
-### 2. **Gerador de Posts (Ferramenta Principal)**
-1. Acesse `/instagram-generator`
-2. Insira URL da imagem + informações opcionais
-3. Execute análise com Deep Tagging
-4. Gere post automático com IA
-5. Copie resultado formatado para Instagram
-
-### 3. **Fluxo de Trabalho**
-```
-Imagem → Deep Tagging → Análise → IA Generation → Post Otimizado
-```
-
-## 🛠️ Desenvolvimento
-
-### Estrutura do Projeto
-```
-kissa/
-├── server/                 # MCP Server (Cloudflare Workers)
-│   ├── main.ts            # Configuração principal
-│   ├── tools.ts           # Definição das tools
-│   └── deco.gen.ts        # Tipos gerados
-├── view/                   # Frontend React
-│   ├── src/
-│   │   ├── components/    # Componentes UI
-│   │   │   ├── navbar.tsx # Navegação principal
-│   │   │   ├── hero-section.tsx # Seção principal
-│   │   │   ├── tools-grid.tsx # Grid de ferramentas
-│   │   │   └── footer.tsx # Rodapé
-│   │   ├── routes/        # Rotas da aplicação
-│   │   └── lib/           # Hooks e utilitários
-│   └── package.json
-└── package.json            # Workspace principal
-```
-
-### Comandos Disponíveis
-- `npm run dev` - Inicia servidor de desenvolvimento
-- `npm run gen` - Gera tipos para integrações externas
-- `npm run gen:self` - Gera tipos para tools próprias
-- `npm run build` - Compila frontend para produção
-- `npm run deploy` - Deploy para Cloudflare Workers
-
-## 📱 Rotas da Aplicação
-
-### Páginas Principais
-- **`/`** - Página inicial com hero section e grid de ferramentas
-- **`/instagram-generator`** - Gerador principal de posts do Instagram
-- **`/profile`** - Perfil do usuário (requer autenticação)
-
-### Navegação
-- **Navbar**: Logo, menu principal e área de usuário
-- **Menu Mobile**: Navegação responsiva para dispositivos móveis
-- **Breadcrumbs**: Navegação contextual entre páginas
-
-## 🎯 Roadmap
-
-### Fase 1 ✅ (Concluído)
-- [x] Gerador de Posts do Instagram
-- [x] Sistema de Deep Tagging
-- [x] Interface moderna e responsiva
-- [x] Sistema de autenticação
-
-### Fase 2 🔄 (Em Desenvolvimento)
-- [ ] Calculadora de Preços Avançada
-- [ ] Analytics de Performance
-- [ ] Sistema de Agendamento
-- [ ] Templates Personalizáveis
-
-### Fase 3 🔮 (Planejado)
-- [ ] Colaboração em Equipe
-- [ ] API Pública
-- [ ] Integrações com Redes Sociais
-- [ ] Marketplace de Templates
-
-## 🌟 Diferenciais
-
-### Para Vendedores
-- **Produtividade**: 10x mais rápido que criação manual
-- **Consistência**: Formato padronizado para todos os posts
-- **Precificação**: Baseada em heurísticas de mercado real
-- **Profissionalismo**: Conteúdo otimizado para conversão
-
-### Para Clientes
-- **Transparência**: Informações claras sobre peças
-- **Preços Justos**: Baseados em análise objetiva
-- **Apresentação**: Formato otimizado para Instagram
-- **Qualidade**: Descrições detalhadas e precisas
-
-## 🔧 Configuração
-
-### Pré-requisitos
-- Node.js >= 18.0.0
-- npm >= 8.0.0
-- Deno >= 2.0.0
-- Deco CLI instalado
-
-### Variáveis de Ambiente
-```bash
-# .dev.vars
-DECO_CHAT_WORKSPACE=seu-workspace
-DECO_CHAT_API_TOKEN=seu-token
-DECO_CHAT_APP_ENTRYPOINT=http://localhost:8787
-DECO_CHAT_APP_NAME=@seu-workspace/kissa
-```
-
-### Instalação
+### **1. Configuração Inicial**
 ```bash
 # Clone o repositório
-git clone <url-do-repositorio>
+git clone <repository-url>
 cd kissa
 
-# Instale dependências
+# Instale as dependências
 npm install
 
-# Configure o Deco
+# Configure o projeto Deco
 npm run configure
-
-# Inicie desenvolvimento
-npm run dev
 ```
 
-## 📊 Métricas de Sucesso
+### **2. Desenvolvimento**
+```bash
+# Inicie o servidor de desenvolvimento
+npm run dev
 
-### Indicadores de Performance
-- **Tempo de geração**: < 30 segundos por post
-- **Taxa de conversão**: Posts otimizados para engajamento
-- **Precisão de precificação**: Dentro de 15% do valor de mercado
-- **Qualidade do conteúdo**: 95% dos posts aprovados pelo usuário
+# O app estará disponível em:
+# Frontend: http://localhost:4000
+# Backend: http://localhost:8787
+```
 
-### Benefícios Mensuráveis
-- **Produtividade**: 10x mais rápido que criação manual
-- **Consistência**: 100% dos posts seguem formato padrão
-- **Engajamento**: Aumento de 25% em likes e comentários
-- **Vendas**: Melhoria de 15% na conversão de visualizações
+### **3. Deploy**
+```bash
+# Deploy para produção
+npm run deploy
+
+# O app estará disponível em:
+# https://kissa.deco.page
+```
+
+## 📱 Fluxo de Trabalho
+
+### **1. Upload de Imagem**
+- Usuário faz upload de uma foto da peça
+- Sistema inicia análise automática
+
+Utilize as URLs de teste:
+
+* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/shortinho.png
+* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/blusinha-colorida.png
+* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/blusinha-pb.png
+* https://raw.githubusercontent.com/rafael-fernandes/deco-assets/main/vestido-pepsi.png
+
+### **2. Análise Inteligente**
+- **Deep Tagging**: Identifica cores, categorias e características
+- **Processamento**: Extrai informações relevantes da imagem
+
+### **3. Geração de Post**
+- **IA**: Cria descrição atrativa baseada na análise
+- **Precificação**: Sugere preço competitivo para o mercado
+- **Paleta**: Define cores predominantes para o post
+
+### **4. Salvamento e Métricas**
+- **Persistência**: Salva item e post no inventário
+
+## 🛠️ Ferramentas Disponíveis
+
+### **✅ Implementadas**
+- **Gestor de Inventário**: Workflow completo de análise e geração
+- **Análise de Imagens**: Deep tagging com Lykdat API
+- **Gerador de Posts**: IA para criação de conteúdo Instagram
+- **Sistema de Busca**: Filtros avançados no inventário
+
+## 🔧 Tecnologias Utilizadas
+
+### **Backend**
+- **Deco Runtime**: Framework MCP para Cloudflare Workers
+- **Cloudflare Workers**: Runtime serverless
+- **Zod**: Validação de schemas TypeScript
+- **OpenAI API**: Modelos de IA para geração de conteúdo
+
+### **Frontend**
+- **React 18**: Framework de interface
+- **TypeScript**: Tipagem estática
+- **Tailwind CSS**: Framework de CSS utilitário
+- **shadcn/ui**: Componentes de UI modernos
+- **TanStack Query**: Gerenciamento de estado
+- **TanStack Router**: Roteamento type-safe
+
+### **Integrações**
+- **Deco Platform**: Autenticação e AI Gateway
+- **Lykdat API**: Análise profissional de imagens
+- **localStorage**: Persistência de dados local
+
+## 📊 Estrutura do Projeto
+
+```
+kissa/
+├── server/                 # Backend Deco MCP Server
+│   ├── main.ts            # Ponto de entrada do servidor
+│   ├── tools.ts           # Definição das ferramentas MCP
+│   ├── workflows.ts       # Fluxos de trabalho automatizados
+│   └── deco.gen.ts        # Tipos gerados automaticamente
+├── view/                   # Frontend React
+│   ├── src/
+│   │   ├── components/    # Componentes reutilizáveis
+│   │   ├── routes/        # Páginas da aplicação
+│   │   ├── lib/           # Utilitários e hooks
+│   │   └── main.tsx       # Ponto de entrada React
+│   └── package.json       # Dependências do frontend
+└── package.json            # Workspace root
+```
+
+## 🎯 Casos de Uso
+
+### **Para Brechós**
+- **Gestão Eficiente**: Organização automática do inventário
+- **Posts Profissionais**: Conteúdo de qualidade para redes sociais
+- **Precificação Inteligente**: Preços competitivos baseados em análise
 
 ## 🤝 Contribuição
 
-### Como Contribuir
-1. Fork o projeto
-2. Crie uma branch para sua feature
-3. Implemente as mudanças seguindo o padrão de código
-4. Teste localmente com `npm run dev`
-5. Envie um Pull Request
+Este é um projeto de curso da Deco. Para contribuições ou dúvidas:
 
-### Padrões de Código
-- **TypeScript**: Tipagem forte e interfaces claras
-- **Componentes**: Funcionais com hooks React
-- **Estilização**: Tailwind CSS com classes utilitárias
-- **Estado**: TanStack Query para gerenciamento de dados
-
-## 📞 Suporte
-
-### Canais de Ajuda
-- **GitHub Issues**: Para bugs e feature requests
-- **Documentação**: Guias detalhados de uso
-- **Email**: contato@kissa.com.br
-- **Comunidade**: Fórum de usuários (em breve)
-
-### Recursos de Aprendizado
-- **Tutoriais**: Vídeos e guias passo a passo
-- **Exemplos**: Casos de uso reais e templates
-- **FAQ**: Perguntas frequentes e soluções
-- **Blog**: Dicas e novidades do mercado
-
-## 📄 Licença
-
-Este projeto está sob a licença MIT. Veja o arquivo LICENSE para detalhes.
-
----
-
-**Transforme seu brechó com Kissa - Ferramentas inteligentes para vendas inteligentes! 🚀**
+1. **Issues**: Reporte bugs ou sugestões
+2. **Discussions**: Participe de discussões sobre funcionalidades
+3. **Pull Requests**: Envie melhorias e correções
