@@ -150,6 +150,28 @@ export default function InventoryPage() {
     return post?.itemName || null;
   };
 
+  // Função para remover item do inventário
+  const handleDeleteItem = (itemId: number) => {
+    try {
+      // Remover item do inventário
+      const updatedItems = inventoryItems.filter(item => item.id !== itemId);
+      setInventoryItems(updatedItems);
+
+      // Remover posts relacionados
+      const updatedPosts = generatedPosts.filter(post => post.itemId !== itemId);
+      setGeneratedPosts(updatedPosts);
+
+      // Atualizar localStorage
+      localStorage.setItem('kissa-inventory', JSON.stringify(updatedItems));
+      localStorage.setItem('kissa-posts', JSON.stringify(updatedPosts));
+
+      toast.success("Item removido com sucesso!");
+    } catch (error) {
+      console.error("Erro ao remover item:", error);
+      toast.error("Erro ao remover item. Tente novamente.");
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
@@ -283,7 +305,16 @@ export default function InventoryPage() {
                                   </div>
                                 </div>
                                 <div className="flex gap-2">
-                                  <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="text-red-600 hover:text-red-700"
+                                    onClick={() => {
+                                      if (confirm(`Tem certeza que deseja excluir "${getItemName(item.id) || item.optionalInfo || `Peça ${item.id}`}"?`)) {
+                                        handleDeleteItem(item.id);
+                                      }
+                                    }}
+                                  >
                                     <Trash2 className="w-4 h-4 mr-2" />
                                     Excluir
                                   </Button>
